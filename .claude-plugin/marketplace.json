@@ -1,0 +1,127 @@
+{
+  "name": "codebidoof-skills",
+  "owner": {
+    "name": "codebidoof"
+  },
+  "metadata": {
+    "description": "Android, KMP, React, Spring 개발과 계획·리뷰·검증 워크플로를 위한 한국어 스킬 모음"
+  },
+  "plugins": [
+    {
+      "name": "all",
+      "description": "전체 스킬 67개 + 서브에이전트 7개",
+      "source": "./"
+    },
+    {
+      "name": "android",
+      "description": "Android 스킬 22개 (아키텍처, 데이터, DI, 내비게이션, 테스트, UI 검증, 코루틴/Flow)",
+      "source": "./",
+      "skills": [
+        "./skills/android-background",
+        "./skills/android-cli",
+        "./skills/android-compose-architecture",
+        "./skills/android-compose-components",
+        "./skills/android-data-layer",
+        "./skills/android-di-koin",
+        "./skills/android-error-handling",
+        "./skills/android-integration-testing",
+        "./skills/android-jacoco-setup",
+        "./skills/android-jvm-test-coverage",
+        "./skills/android-module-structure",
+        "./skills/android-navigation",
+        "./skills/android-presentation-mvi",
+        "./skills/android-preview-figma-verify",
+        "./skills/android-ui-screenshot-verify",
+        "./skills/android-ui-testing",
+        "./skills/android-ui-verify",
+        "./skills/android-unit-testing",
+        "./skills/android-version-catalog",
+        "./skills/compose-adaptive-layouts",
+        "./skills/kotlin-coroutines",
+        "./skills/kotlin-flows"
+      ],
+      "agents": []
+    },
+    {
+      "name": "kmp",
+      "description": "Kotlin Multiplatform 스킬 17개 (KMP 전용 12개 + 백그라운드 작업, 적응형 레이아웃, 버전 카탈로그, 코루틴/Flow)",
+      "source": "./",
+      "skills": [
+        "./skills/kmp-compose-architecture",
+        "./skills/kmp-compose-components",
+        "./skills/kmp-data-layer",
+        "./skills/kmp-di-koin",
+        "./skills/kmp-error-handling",
+        "./skills/kmp-integration-testing",
+        "./skills/kmp-migration-analyzer",
+        "./skills/kmp-module-structure",
+        "./skills/kmp-navigation",
+        "./skills/kmp-presentation-mvi",
+        "./skills/kmp-ui-testing",
+        "./skills/kmp-unit-testing",
+        "./skills/android-background",
+        "./skills/android-version-catalog",
+        "./skills/compose-adaptive-layouts",
+        "./skills/kotlin-coroutines",
+        "./skills/kotlin-flows"
+      ],
+      "agents": []
+    },
+    {
+      "name": "react",
+      "description": "React SPA 스킬 11개 (구조, MVI, 데이터, 서버 상태, 라우팅, 보안, UI, 테스트)",
+      "source": "./",
+      "skills": [
+        "./skills/react-data-layer",
+        "./skills/react-error-handling",
+        "./skills/react-integration-testing",
+        "./skills/react-presentation-mvi",
+        "./skills/react-project-structure",
+        "./skills/react-routing",
+        "./skills/react-screen-architecture",
+        "./skills/react-security",
+        "./skills/react-server-state",
+        "./skills/react-ui-components",
+        "./skills/react-unit-testing"
+      ],
+      "agents": []
+    },
+    {
+      "name": "spring",
+      "description": "Spring Boot Kotlin 백엔드 스킬 9개 (모듈 구조, API, 서비스, JPA, 보안, DI, REST 클라이언트, 테스트)",
+      "source": "./",
+      "skills": [
+        "./skills/spring-api-layer",
+        "./skills/spring-di-configuration",
+        "./skills/spring-integration-testing",
+        "./skills/spring-module-structure",
+        "./skills/spring-persistence-jpa",
+        "./skills/spring-rest-client",
+        "./skills/spring-security",
+        "./skills/spring-service-layer",
+        "./skills/spring-unit-testing"
+      ],
+      "agents": []
+    },
+    {
+      "name": "workflow",
+      "description": "계획·설계·리뷰·검증·커밋 워크플로 스킬 13개 + 서브에이전트 7개",
+      "source": "./",
+      "skills": [
+        "./skills/agent-onboarding",
+        "./skills/architecture-decision-record",
+        "./skills/careful-planning",
+        "./skills/design",
+        "./skills/git-commit",
+        "./skills/handoff",
+        "./skills/never-again",
+        "./skills/openspec-artifact-review",
+        "./skills/openspec-artifact-review-light",
+        "./skills/project-breakdown",
+        "./skills/speckit-parallelize-agent-teams",
+        "./skills/speckit-parallelize-subagents",
+        "./skills/verify"
+      ]
+    }
+  ]
+}
