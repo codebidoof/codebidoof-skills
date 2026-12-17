@@ -10,12 +10,14 @@
     {
       "name": "all",
       "description": "전체 스킬 67개 + 서브에이전트 7개",
-      "source": "./"
+      "source": "./",
+      "strict": false
     },
     {
       "name": "android",
       "description": "Android 스킬 22개 (아키텍처, 데이터, DI, 내비게이션, 테스트, UI 검증, 코루틴/Flow)",
       "source": "./",
+      "strict": false,
       "skills": [
         "./skills/android-background",
         "./skills/android-cli",
@@ -46,6 +48,7 @@
       "name": "kmp",
       "description": "Kotlin Multiplatform 스킬 17개 (KMP 전용 12개 + 백그라운드 작업, 적응형 레이아웃, 버전 카탈로그, 코루틴/Flow)",
       "source": "./",
+      "strict": false,
       "skills": [
         "./skills/kmp-compose-architecture",
         "./skills/kmp-compose-components",
@@ -71,6 +74,7 @@
       "name": "react",
       "description": "React SPA 스킬 11개 (구조, MVI, 데이터, 서버 상태, 라우팅, 보안, UI, 테스트)",
       "source": "./",
+      "strict": false,
       "skills": [
         "./skills/react-data-layer",
         "./skills/react-error-handling",
@@ -90,6 +94,7 @@
       "name": "spring",
       "description": "Spring Boot Kotlin 백엔드 스킬 9개 (모듈 구조, API, 서비스, JPA, 보안, DI, REST 클라이언트, 테스트)",
       "source": "./",
+      "strict": false,
       "skills": [
         "./skills/spring-api-layer",
         "./skills/spring-di-configuration",
@@ -107,6 +112,7 @@
       "name": "workflow",
       "description": "계획·설계·리뷰·검증·커밋 워크플로 스킬 13개 + 서브에이전트 7개",
       "source": "./",
+      "strict": false,
       "skills": [
         "./skills/agent-onboarding",
         "./skills/architecture-decision-record",
