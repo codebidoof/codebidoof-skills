@@ -3,8 +3,6 @@
 Android, Kotlin Multiplatform, React, Spring Boot 개발과 계획·리뷰·검증 워크플로를 위한 **한국어 에이전트 스킬 모음**입니다.
 스킬 67개와 서브에이전트 7개로 구성되어 있으며, Claude Code를 비롯해 `SKILL.md`를 지원하는 에이전트에서 사용할 수 있습니다.
 
-> PL Coding GmbH의 MIT 라이선스 스킬을 한국어로 번역한 것입니다. 코드 블록, 명령어, 식별자는 원문 그대로 두었습니다.
-
 ## 목차
 
 - [설치](#설치)
