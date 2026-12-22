@@ -334,6 +334,8 @@ fun Modifier.roundedBackground(color: Color, radius: Dp) =
 
 만드는 모든 컴포넌트는 **렌더링할 수 있는 모든 구별되는 상태마다** `@Preview`를 **반드시** 함께 제공해야 한다. 이는 선택 사항이 아니며 "정상 경로(happy path)만 프리뷰하기"가 아니다. 시각적으로 구별되는 상태가 다섯 개인 컴포넌트는 프리뷰 다섯 개를 가진다. 별도의 `@Preview` 함수를 사용하라 — `PreviewParameter`는 절대 사용하지 마라 — 그래야 각 상태가 프리뷰 패널에서 독립적으로 보이고 훑어볼 수 있다.
 
+프리뷰는 **반드시** 대상 composable과 **같은 파일**에 작성하라 — `NoteItem`의 프리뷰는 `commonMain`의 `NoteItem.kt`에 둔다. `NoteItemPreview.kt`나 `previews` 패키지처럼 프리뷰만 모아 둔 별도의 파일을 만들지 말고, 프리뷰만 `androidMain`으로 분리하지도 마라. 컴포넌트를 다른 파일로 추출하거나 옮길 때는 그 프리뷰도 함께 옮겨라. 이렇게 하면 컴포넌트와 프리뷰가 함께 변경되고, 프리뷰 함수를 `private`으로 유지할 수 있으며, `private` composable도 프리뷰할 수 있다.
+
 컴포넌트가 화면에서 다르게 보일 때마다 그 상태는 *구별되는* 상태다. 컴포넌트의 입력과 환경에서 기계적으로 나열하고, 경우마다 프리뷰를 하나씩 작성하라:
 
 - **UI에 영향을 주는 모든 `Boolean` / `enum` 파라미터의 각 값** — `isSelected`의 true *와* false, `isExpanded`의 true *와* false, 각 `enum` 변형. 두 boolean이 모두 모양을 바꾼다면 하나만이 아니라 의미 있는 조합을 프리뷰하라.
@@ -542,5 +544,6 @@ Icon(
 - [ ] 컴포넌트에 Android 전용 API(`R`, `LocalContext`, `android.*`)가 없다
 - [ ] 애니메이션은 `graphicsLayer {}` / `offset {}` 람다에서 읽는다
 - [ ] 구별되는 상태마다 `@Preview` 하나 — UI에 영향을 주는 모든 `Boolean`/`enum` 값, 콘텐츠/데이터 변형, 짧은 텍스트 *와* 긴 텍스트, 라이트 *와* 다크 테마(`AppTheme(darkTheme = …)` 사용), 그리고 레이아웃이 재배치될 수 있는 곳에는 너비/글꼴 크기 프리뷰 — 모두 앱 테마로 감싼다
+- [ ] 모든 `@Preview`는 별도의 프리뷰 파일이 아니라 대상 composable과 같은 파일(`commonMain`)에 `private` 함수로 둔다
 - [ ] 범위에 따라 가시성을 설정한다: `private` / `internal` / `public`
 - [ ] 정말 필요하지 않다면 이펙트 핸들러를 두지 않는다
