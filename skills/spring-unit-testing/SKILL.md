@@ -104,16 +104,16 @@ description: |
 
 | 중복 | 구별됨 |
 |---|---|
-| 하나의 분기를 거치는 `empty email is rejected` + `blank email is rejected` | `blank email is rejected` + `email is trimmed before the duplicate check` |
+| 하나의 분기를 거치는 `빈 이메일은 거부된다` + `공백 이메일은 거부된다` | `공백 이메일은 거부된다` + `중복 검사 전에 이메일의 앞뒤 공백을 제거한다` |
 | 같은 `throw`에 걸리는, 없는 ID 세 개에 대한 테스트 세 개 | 없는 ID 하나로 하는 테스트 하나 + 존재하는 ID와 없는 ID를 섞은 테스트 하나 |
-| `creates chat` + `creates chat and returns it` | `creates chat` + `publishes ChatCreatedEvent with all participant IDs` |
+| `채팅을 생성한다` + `채팅을 생성해서 반환한다` | `채팅을 생성한다` + `모든 참가자 ID를 담아 ChatCreatedEvent를 발행한다` |
 
 **여러 데이터 포인트에 걸친 하나의 관점**(같은 거부에 걸리는 잘못된 형식의 이메일 열두 개)이 있을 때 **`@ParameterizedTest`를** 사용하라. 여러 다른 관점을 한 메서드에 몰래 끼워 넣는 데 사용하지 마라. 그런 것들은 각자의 이름을 가질 자격이 있다. 테스트 이름이 파괴 벡터를 문서화하기 때문이다.
 
 ```kotlin
 @ParameterizedTest
 @ValueSource(strings = ["", "   ", "no-at-sign", "@no-local", "a@@b.com"])
-fun `malformed emails are rejected`(email: String) {
+fun `형식이 잘못된 이메일은 거부된다`(email: String) {
     assertFailure { service.register(email = email, username = "alice", password = "Secret123!") }
         .isInstanceOf<InvalidEmailException>()
 }
@@ -163,10 +163,21 @@ fun `malformed emails are rejected`(email: String) {
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `@Test` / `@ParameterizedTest` 메서드명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 동작을 설명하는 백틱 문장으로 써라: `` `이미 채팅에 있는 참가자를 추가해도 중복되지 않는다` ``.
+- `@DisplayName`에만 한국어를 쓰고 메서드명을 영어로 두지 마라. 메서드명 자체가 한국어여야 한다.
+- 코드 식별자와 고유 명칭(`ChatCreatedEvent`, `CHAT_NOT_FOUND`)은 번역하지 말고 원문 그대로 넣어라.
+- 이 규칙은 테스트 메서드명에만 적용된다. 테스트 클래스, `setUp` / `tearDown`, 헬퍼, 페이크의 이름은 영어로 유지하라.
+
+---
+
 ## 단위 테스트의 위치
 
 - 모듈의 `src/test/kotlin`, 테스트 대상 클래스와 같은 패키지.
-- 이름: `<ClassUnderTest>Test`. 테스트 함수 이름은 동작을 설명하는 백틱 문장이다: `` `adding a participant who is already in the chat does not duplicate them` ``.
+- 이름: `<ClassUnderTest>Test`. 테스트 함수 이름은 동작을 설명하는 [한국어 백틱 문장](#테스트-이름--반드시-한국어로)이다.
 - 실행: `./gradlew :chat:test`.
 - 한 모듈이 쓰는 페이크는 그 모듈의 `src/test/kotlin/.../fake`에 둔다. 여러 모듈이 쓰는 페이크는 `:common`의 `src/testFixtures`에 두며, `testImplementation(testFixtures(project(":common")))`(컨벤션 플러그인이 추가)을 통해 다른 모듈에 전달된다.
 
@@ -282,7 +293,7 @@ class ChatServiceTest {
     }
 
     @Test
-    fun `a non-member can't add participants and the chat stays unchanged`() {
+    fun `멤버가 아닌 사용자는 참가자를 추가할 수 없고 채팅은 그대로 유지된다`() {
         val chat = chat(creator = alice, participants = setOf(alice, bob))
         chatRepository.given(chat)
 
@@ -295,7 +306,7 @@ class ChatServiceTest {
     }
 
     @Test
-    fun `adding an unknown user fails without adding the known ones`() {
+    fun `알 수 없는 사용자를 추가하면 실패하고 존재하는 사용자도 추가되지 않는다`() {
         val chat = chat(creator = alice, participants = setOf(alice, bob))
         chatRepository.given(chat)
         val unknownUserId = UUID.randomUUID()
@@ -325,6 +336,7 @@ class ChatServiceTest {
 
 | 안티패턴 | 대신 해야 할 것 |
 |---|---|
+| 영어 테스트 메서드명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로) |
 | Mockito / MockK, `verify { }` | 페이크, 그리고 결과 상태나 이벤트에 대한 assertion |
 | 서비스 로직 테스트에 `@SpringBootTest` | 페이크로 서비스를 생성하라. Spring context는 통합 테스트용이다 |
 | 테스트나 테스트 대상 코드의 `Instant.now()` | 단위에 주입된 `MutableClock` |

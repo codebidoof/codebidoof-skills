@@ -112,15 +112,15 @@ description: |
 
 | 중복 | 구별됨 |
 |---|---|
-| 하나의 `trim().min(1)`을 거치는 `rejects an empty title` + `rejects a whitespace title` | `rejects a whitespace-only title` + `counts an emoji title by what the backend counts` |
+| 하나의 `trim().min(1)`을 거치는 `빈 제목을 거부한다` + `공백 제목을 거부한다` | `공백만 있는 제목을 거부한다` + `이모지 제목의 길이를 백엔드와 같은 방식으로 센다` |
 | 같은 `return 'unknown'`에 걸리는 세 가지 알 수 없는 status에 대한 세 테스트 | 알 수 없는 4xx에 대한 테스트 하나 + 나열된 것 외의 5xx에 대한 테스트 하나 |
-| `maps a note` + `maps a note and returns it` | `maps a null archivedAt to null` + `parses an offset date to the same instant` |
+| `노트를 매핑한다` + `노트를 매핑해서 반환한다` | `null인 archivedAt을 null로 매핑한다` + `오프셋이 있는 날짜를 같은 시점으로 파싱한다` |
 
 **여러 데이터 포인트에 걸친 하나의 각도**가 있을 때 **`it.each`**를 사용하라(같은 fallback에 걸리는 잘못된 형식의 search 값 열두 개). 여러 다른 각도를 하나의 테스트에 몰래 끼워 넣는 데 사용하지 마라. 그것들은 각자의 이름을 가질 자격이 있다. 테스트 이름이 파괴 벡터를 문서화하기 때문이다.
 
 ```ts
 it.each(['', '  ', 'abc', '-1', '1.5', 'NaN', 'Infinity'])(
-  'falls back to page 1 for page=%j',
+  'page=%j이면 1페이지로 대체한다',
   (page) => {
     expect(noteListSearchSchema.parse({ page }).page).toBe(1)
   },
@@ -170,10 +170,21 @@ it.each(['', '  ', 'abc', '-1', '1.5', 'NaN', 'Infinity'])(
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `it(...)` / `test(...)` 설명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 동작을 설명하는 문장으로 써라: `it('선택되지 않은 노트가 삭제되면 선택을 유지한다')`.
+- `it.each`의 이름 템플릿도 똑같이 한국어로 쓴다.
+- `describe`에는 테스트 대상의 식별자(`describe('noteListReducer')`)를 그대로 쓴다. 상황을 묶는 `describe`라면 한국어로 쓴다.
+- 코드 식별자와 고유 명칭(`archivedAt`, `null`, `UTC`)은 번역하지 말고 원문 그대로 넣어라.
+
+---
+
 ## 단위 테스트의 위치
 
 - 테스트 대상 파일 옆: `noteMapper.ts` → `noteMapper.test.ts`.
-- `describe`는 단위의 이름을 붙인다. `it`은 동작을 설명하는 문장이다: `it('keeps the selection when a note is deleted that was not selected')`.
+- `describe`는 단위의 이름을 붙인다. `it`은 동작을 설명하는 [한국어 문장](#테스트-이름--반드시-한국어로)이다.
 - 공유 테스트 데이터 빌더(`aNote({ title: 'x' })`)는 기능 안에 둔다. 예를 들어 `src/features/<feature>/testing/`. core 타입을 위한 공유 빌더는 `src/core/testing/`에 둔다.
 
 ---
@@ -187,7 +198,7 @@ describe('noteListReducer', () => {
   const frozen = (state: NoteListReducerState) =>
     Object.freeze({ ...state, selectedIds: new Set(state.selectedIds) })
 
-  it('ignores a delete confirmation when no delete is pending', () => {
+  it('대기 중인 삭제가 없으면 삭제 확인을 무시한다', () => {
     const state = frozen(initialNoteListState)
 
     const next = noteListReducer(state, { type: 'deleteConfirm', noteId: 'n1' })
@@ -195,7 +206,7 @@ describe('noteListReducer', () => {
     expect(next).toEqual(initialNoteListState)
   })
 
-  it('leaves selection mode when the last selected note is toggled off', () => {
+  it('마지막으로 선택된 노트를 해제하면 선택 모드를 종료한다', () => {
     const state = frozen({ ...initialNoteListState, isSelecting: true, selectedIds: new Set(['n1']) })
 
     const next = noteListReducer(state, { type: 'selectionToggle', noteId: 'n1' })
@@ -210,13 +221,13 @@ describe('noteListReducer', () => {
 
 ```ts
 describe('toNote', () => {
-  it('keeps the instant of a date with a non-UTC offset', () => {
+  it('UTC가 아닌 오프셋을 가진 날짜의 시점을 유지한다', () => {
     const dto = noteDtoSchema.parse(aNoteDto({ updatedAt: '2026-03-29T01:30:00+02:00' }))
 
     expect(toNote(dto).updatedAt.toISOString()).toBe('2026-03-28T23:30:00.000Z')
   })
 
-  it('maps a null archivedAt to null instead of the epoch', () => {
+  it('null인 archivedAt을 epoch가 아니라 null로 매핑한다', () => {
     const dto = noteDtoSchema.parse(aNoteDto({ archivedAt: null }))
 
     expect(toNote(dto).archivedAt).toBeNull()
@@ -241,6 +252,7 @@ fixture를 생성된 스키마를 통해 파싱하라. 그래야 mapper가 프�
 
 | 안티패턴 | 대신 할 일 |
 |---|---|
+| 영어로 쓴 `it` / `test` 설명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로) |
 | `vi.mock('../api/notesApi')` | 통합 테스트에서 MSW를 쓰거나, 의존성을 전달받아라 |
 | 테스트 안의 `Date.now()`, 또는 머신의 시간대에 의존 | `vi.setSystemTime`과 고정된 `TZ` |
 | 정상 경로만 assert | 먼저 파괴 벡터 카탈로그를 훑어라 |

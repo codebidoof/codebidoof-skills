@@ -39,6 +39,18 @@ description: |
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `@Test` 메서드명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 동작을 설명하는 백틱 문장으로 써라: `` `노트를 클릭하면 NavigateToDetail 이벤트를 방출한다` ``.
+- `androidTest/`에서 실행되는 [계측 단위 테스트](#계측-단위-테스트도-여전히-단위-테스트다)는 이름에 공백을 쓸 수 없다. 단어를 밑줄로 이어라: `잘못된_Uri는_null을_반환한다`.
+- `@DisplayName`에만 한국어를 쓰고 메서드명을 영어로 두지 마라. 메서드명 자체가 한국어여야 한다.
+- 코드 식별자와 고유 명칭(`NavigateToDetail`, `Uri`)은 번역하지 말고 원문 그대로 넣어라.
+- 이 규칙은 테스트 메서드명에만 적용된다. 테스트 클래스, `setUp` / `tearDown`, 헬퍼, 페이크의 이름은 영어로 유지하라.
+
+---
+
 ## 단위의 테스트 케이스를 열거하는 방법
 
 단위 테스트 스위트는 공개 계약을 바꾸지 않고 단위를 망가뜨릴 다른 방법을 더 이상 댈 수 없을 때 **완전하다**. 정상 경로(happy path)에서 멈추지 마라.
@@ -95,7 +107,7 @@ class NoteListViewModelTest {
 
 ```kotlin
 @Test
-fun `loading notes emits loading then notes`() = runTest {
+fun `노트를 불러오면 로딩 상태 다음에 노트 목록을 방출한다`() = runTest {
     val repo = FakeNoteRepository().apply {
         notes = listOf(Note("1", "Hello"))
     }
@@ -118,7 +130,7 @@ fun `loading notes emits loading then notes`() = runTest {
 
 ```kotlin
 @Test
-fun `clicking note emits NavigateToDetail`() = runTest {
+fun `노트를 클릭하면 NavigateToDetail 이벤트를 방출한다`() = runTest {
     val viewModel = NoteListViewModel(FakeNoteRepository())
 
     viewModel.events.test {
@@ -240,6 +252,7 @@ val encoder = ImageEncoder(ioDispatcher = UnconfinedTestDispatcher())
 
 | 안티패턴 | 대신 할 일 |
 |---|---|
+| 영어 테스트 메서드명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로). |
 | 목의 `verify { … }` 호출 패턴에 대해 단언 | 페이크를 사용하고 결과 상태나 방출값에 대해 단언하라. |
 | 테스트에서 `delay()` 또는 `Thread.sleep()` 사용 | `UnconfinedTestDispatcher`와 Turbine을 사용하라. |
 | 두 `@Test` 메서드가 테스트 클래스의 가변 상태를 공유 | 상태를 각 테스트의 지역 변수로 두거나 `@BeforeEach`에서 초기화하라. |

@@ -22,6 +22,17 @@ MSW는 네트워크만 대체한다. HTTP 클라이언트, Zod 스키마, 매퍼
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `it(...)` / `test(...)` 설명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 동작을 설명하는 문장으로 써라: `it('삭제하기 전에 확인을 요청한다')`.
+- `it.each`의 이름 템플릿과 Playwright E2E의 `test(...)` 제목도 똑같이 한국어로 쓴다.
+- `describe`에는 테스트 대상의 식별자(`describe('NoteListScreen')`)를 그대로 쓴다. 상황을 묶는 `describe`라면 한국어로 쓴다.
+- 코드 식별자와 고유 명칭(`JSON`, `502`)은 번역하지 말고 원문 그대로 넣어라.
+
+---
+
 ## 설정
 
 ```ts
@@ -80,7 +91,7 @@ Screen은 state와 `onAction`을 props로 받는다. MSW도, QueryClient 데이�
 
 ```tsx
 describe('NoteListScreen', () => {
-  it('asks for confirmation before deleting', async () => {
+  it('삭제하기 전에 확인을 요청한다', async () => {
     const onAction = vi.fn()
     const { user } = await renderWithProviders(
       <NoteListScreen state={aNoteListState({ notes: [aNote({ id: 'n1', title: 'Groceries' })] })} onAction={onAction} />,
@@ -91,7 +102,7 @@ describe('NoteListScreen', () => {
     expect(onAction).toHaveBeenCalledWith({ type: 'deleteClick', noteId: 'n1' })
   })
 
-  it('shows the empty state when there are no notes', async () => {
+  it('노트가 없으면 빈 상태를 표시한다', async () => {
     await renderWithProviders(<NoteListScreen state={aNoteListState({ notes: [] })} onAction={vi.fn()} />)
 
     expect(screen.getByRole('heading', { name: 'No notes yet' })).toBeInTheDocument()
@@ -108,7 +119,7 @@ describe('NoteListScreen', () => {
 
 ```tsx
 describe('NoteListRoot', () => {
-  it('removes a note after the delete is confirmed', async () => {
+  it('삭제를 확인하면 노트를 제거한다', async () => {
     let notes = [aNoteDto({ id: 'n1', title: 'Groceries' }), aNoteDto({ id: 'n2', title: 'Ideas' })]
     server.use(
       http.get(apiUrl('/notes'), () => HttpResponse.json(notes)),
@@ -128,7 +139,7 @@ describe('NoteListRoot', () => {
     expect(screen.getByText('Ideas')).toBeInTheDocument()
   })
 
-  it('shows a conflict message when the note was changed elsewhere', async () => {
+  it('다른 곳에서 노트가 변경되었으면 충돌 메시지를 표시한다', async () => {
     server.use(
       http.get(apiUrl('/notes'), () => HttpResponse.json([aNoteDto({ id: 'n1', title: 'Groceries' })])),
       http.delete(apiUrl('/notes/n1'), () => HttpResponse.json({ code: 'NOTE_CHANGED' }, { status: 409 })),
@@ -194,7 +205,7 @@ await waitFor(() => expect(receivedBody).toEqual({ title: 'Groceries', body: '' 
 HTTP 클라이언트의 오류 매핑, 인증 헤더, refresh 동작은 MSW에 대해 테스트한다:
 
 ```ts
-it('turns a non-JSON 502 into a server error', async () => {
+it('JSON이 아닌 502 응답을 서버 오류로 변환한다', async () => {
   server.use(http.get(apiUrl('/notes'), () => new HttpResponse('Bad gateway', { status: 502 })))
 
   await expect(getNotes('all')).rejects.toMatchObject({ kind: 'server', status: 502 })
@@ -231,6 +242,7 @@ e2e/
 
 | 안티패턴 | 대신 할 일 |
 |---|---|
+| 영어로 쓴 `it` / `test` 설명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로) |
 | API 모듈이나 hook에 대한 `vi.mock` | MSW 핸들러, 실제 API 함수 |
 | 페이크 repository를 제공하는 Context | MSW |
 | 도메인 객체를 반환하는 핸들러 | DTO fixture로 만든 DTO 형태의 JSON |

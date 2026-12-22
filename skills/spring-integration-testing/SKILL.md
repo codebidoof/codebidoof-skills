@@ -27,6 +27,17 @@ description: |
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `@Test` / `@ParameterizedTest` 메서드명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 동작을 설명하는 백틱 문장으로 써라: `` `채팅에 없는 사용자는 404와 CHAT_NOT_FOUND를 받는다` ``.
+- `@DisplayName`에만 한국어를 쓰고 메서드명을 영어로 두지 마라. 메서드명 자체가 한국어여야 한다.
+- 코드 식별자와 고유 명칭(`StorageUnavailableException`, `CHAT_NOT_FOUND`)은 번역하지 말고 원문 그대로 넣어라.
+- 이 규칙은 테스트 메서드명에만 적용된다. 테스트 클래스, `setUp` / `tearDown`, 헬퍼, 페이크의 이름은 영어로 유지하라.
+
+---
+
 ## 의존성
 
 ```toml
@@ -179,7 +190,7 @@ class JpaChatRepositoryTest @Autowired constructor(
 ) {
 
     @Test
-    fun `findByIdForParticipant hides the chat from non-members`() {
+    fun `findByIdForParticipant는 멤버가 아닌 사용자에게 채팅을 숨긴다`() {
         val alice = participantRepository.save(participant("alice"))
         val bob = participantRepository.save(participant("bob"))
         val carol = participantRepository.save(participant("carol"))
@@ -223,7 +234,7 @@ class ChatServiceIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `a failing add leaves the chat unchanged in the database`() {
+    fun `참가자 추가에 실패하면 데이터베이스의 채팅은 그대로 유지된다`() {
         val alice = participantRepository.save(participant("alice"))
         val chat = chatRepository.save(chat(creator = alice, participants = setOf(alice)))
 
@@ -282,7 +293,7 @@ class SupabaseFileStorageTest @Autowired constructor(
     }
 
     @Test
-    fun `a 503 from Supabase becomes StorageUnavailableException`() {
+    fun `Supabase의 503 응답은 StorageUnavailableException으로 변환된다`() {
         wireMock.stubFor(post(urlPathMatching("/storage/v1/object/upload/sign/.*")).willReturn(serviceUnavailable()))
 
         assertFailure { fileStorage.createUploadUrl("avatar.png", Duration.ofMinutes(5)) }
@@ -290,7 +301,7 @@ class SupabaseFileStorageTest @Autowired constructor(
     }
 
     @Test
-    fun `requests carry the service key`() {
+    fun `요청에 서비스 키를 담아 보낸다`() {
         wireMock.stubFor(delete(anyUrl()).willReturn(ok()))
 
         fileStorage.delete("avatar.png")
@@ -393,7 +404,7 @@ protected fun registerAndLogin(username: String): AuthenticatedUserDto {
 class ChatE2eTest : E2eTest() {
 
     @Test
-    fun `a user who isn't in the chat gets 404 with CHAT_NOT_FOUND`() {
+    fun `채팅에 없는 사용자는 404와 CHAT_NOT_FOUND를 받는다`() {
         val alice = registerAndLogin("alice")
         val bob = registerAndLogin("bob")
         val mallory = registerAndLogin("mallory")
@@ -408,7 +419,7 @@ class ChatE2eTest : E2eTest() {
     }
 
     @Test
-    fun `chat endpoints require a token`() {
+    fun `채팅 엔드포인트는 토큰을 요구한다`() {
         client.get().uri("/api/chats")
             .exchange()
             .expectStatus().isUnauthorized
@@ -443,6 +454,7 @@ Testcontainers를 위해 Docker가 반드시 실행 중이어야 한다.
 
 | 안티패턴 | 대신 할 일 |
 |---|---|
+| 영어 테스트 메서드명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로) |
 | H2 또는 임베디드 데이터베이스 | Testcontainers를 통한 Postgres |
 | 테스트에서 `ddl-auto: create-drop` | `ddl-auto: validate`와 함께 실제 Flyway 마이그레이션 |
 | `@SpringBootTest` 테스트에 `@Transactional` | `@BeforeEach`에서 스키마를 정리하라; 트랜잭션이 커밋되게 두어라 |

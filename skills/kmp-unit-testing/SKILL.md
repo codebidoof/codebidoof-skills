@@ -113,16 +113,16 @@ description: |
 
 | 중복 | 서로 다름 |
 |---|---|
-| validator가 둘 다 하나의 분기로 처리하는데 `empty email is invalid` + `blank email is invalid` | validator가 먼저 trim할 때 `empty email is invalid` + `whitespace-only email is invalid` — 서로 다른 두 분기 |
+| validator가 둘 다 하나의 분기로 처리하는데 `빈 이메일은 유효하지 않다` + `공백 이메일은 유효하지 않다` | validator가 먼저 trim할 때 `빈 이메일은 유효하지 않다` + `공백만 있는 이메일은 유효하지 않다` — 서로 다른 두 분기 |
 | 하나의 `UiText`로 매핑되는 세 `DataError` 변형에 대해 같은 에러 상태를 단언하는 세 테스트 | 각 변형이 서로 다른 메시지로 매핑될 때는 변형마다 테스트 하나. 그렇지 않으면 테이블 기반 테스트 하나 |
-| `loads notes` + `loads notes and shows them` | `loads notes` + `keeps previous notes when the refresh fails` |
+| `노트를 불러온다` + `노트를 불러와서 표시한다` | `노트를 불러온다` + `새로고침에 실패하면 이전 노트를 유지한다` |
 | 단위가 전혀 읽지 않는 필드의 값만 다른 두 테스트 | 테스트 하나. 필드는 단위가 그것을 읽는 곳에서만 바꿔라 |
 
 **많은 데이터 포인트에 걸친 하나의 각도**(모두 같은 거부 분기에 걸리는 열두 가지 잘못된 이메일 형태)가 있을 때는 **테이블 기반 테스트**를 사용하라. `kotlin.test`에는 `@ParameterizedTest`가 없으므로 입력을 반복하고 단언에서 실패한 입력의 이름을 밝혀라:
 
 ```kotlin
 @Test
-fun `malformed emails are rejected`() {
+fun `형식이 잘못된 이메일은 거부된다`() {
     listOf("", "   ", "no-at-sign", "@no-local", "a@b", "a@@b.com").forEach { email ->
         assertThat(validator.validateEmail(email), name = "email=\"$email\"")
             .isEqualTo(Result.Error(EmailError.INVALID))
@@ -176,6 +176,15 @@ fun `malformed emails are rejected`() {
 
 네 라이브러리 모두 멀티플랫폼이며 `commonTest`에 들어간다. JUnit5는 JVM 전용이므로 어디에서도 사용하지 않는다: `org.junit.*` import도, `@BeforeEach` / `@AfterEach` / `@Nested` / `@ParameterizedTest` / `@DisplayName`도 없다.
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `@Test` 메서드명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 동작을 설명하는 백틱 문장으로 써라: `` `노트를 클릭하면 NavigateToDetail 이벤트를 방출한다` ``.
+- `androidDeviceTest`에서 실행되는 [플랫폼별 단위 테스트](#플랫폼별-단위-테스트도-여전히-단위-테스트다)는 이름에 공백을 쓸 수 없다. 단어를 밑줄로 이어라: `잘못된_Uri는_null을_반환한다`.
+- 코드 식별자와 고유 명칭(`NavigateToDetail`, `Uri`)은 번역하지 말고 원문 그대로 넣어라.
+- 이 규칙은 테스트 메서드명에만 적용된다. 테스트 클래스, `setUp` / `tearDown`, 헬퍼, 페이크의 이름은 영어로 유지하라.
+
 ## 단위 테스트의 위치와 실행 방법
 
 단위 테스트는 테스트 대상 모듈의 **`commonTest`**에 두고, 같은 소스로 두 플랫폼 모두에서 실행한다:
@@ -218,7 +227,7 @@ class NoteListViewModelTest {
 
 ```kotlin
 @Test
-fun `loading notes emits loading then notes`() = runTest {
+fun `노트를 불러오면 로딩 상태 다음에 노트 목록을 방출한다`() = runTest {
     val repo = FakeNoteRepository().apply {
         notes = listOf(Note("1", "Hello"))
     }
@@ -241,7 +250,7 @@ fun `loading notes emits loading then notes`() = runTest {
 
 ```kotlin
 @Test
-fun `clicking note emits NavigateToDetail`() = runTest {
+fun `노트를 클릭하면 NavigateToDetail 이벤트를 방출한다`() = runTest {
     val viewModel = NoteListViewModel(FakeNoteRepository())
 
     viewModel.events.test {
@@ -377,6 +386,7 @@ val encoder = ImageEncoder(ioDispatcher = UnconfinedTestDispatcher())
 
 | 안티패턴 | 대신 해야 할 것 |
 |---|---|
+| 영어 테스트 메서드명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로). |
 | 목의 `verify { … }` 호출 패턴을 단언함 | 페이크를 사용하고 결과 상태나 방출 값을 단언하라. |
 | `commonTest`에서 MockK / Mockito / JUnit5 / `java.*` 사용 | iOS용으로 컴파일되거나 실행되지 않는다. 페이크, `kotlin.test`, Kotlin/kotlinx 타입을 사용하라. |
 | 스위트를 Android에서만 실행함 | `iosSimulatorArm64Test`도 실행하라 — 문자열, 숫자 포맷팅, 동시성 동작은 Kotlin/Native에서 다를 수 있다. |

@@ -39,6 +39,16 @@ Android 기기 테스트 설정(모듈당 한 번, convention plugin에서 — *
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `@Test` 메서드명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 이 테스트들은 Android 기기에서 실행되므로 이름에 공백을 쓸 수 없다. 백틱 문장 대신 단어를 밑줄로 이어라: `잘못된_비밀번호를_제출하면_오류_메시지를_표시한다`.
+- 코드 식별자와 고유 명칭(`ViewModel`, `Snackbar`)은 번역하지 말고 원문 그대로 넣어라.
+- 이 규칙은 테스트 메서드명에만 적용된다. 테스트 클래스, `setUp` / `tearDown`, 헬퍼, Robot, 페이크의 이름은 영어로 유지하라.
+
+---
+
 ## 기기와 시뮬레이터에서만 — Robolectric 없음, 호스트 JVM Compose 없음
 
 모든 UI 테스트는 `commonTest`에 두고 **실제 Android 기기/에뮬레이터와 iOS 시뮬레이터에서** 실행한다. 두 가지는 명시적으로 배제한다:
@@ -53,7 +63,7 @@ Android 기기 테스트 설정(모듈당 한 번, convention plugin에서 — *
 class LoginScreenUiTest {
 
     @Test
-    fun someBehavior() = runComposeUiTest {
+    fun 어떤_동작을_한다() = runComposeUiTest {
         setContent { /* screen under test */ }
         // onNodeWithText(...), mainClock, waitForIdle() are available on `this`
     }
@@ -76,7 +86,7 @@ class LoginScreenUiTest {
   }
   ```
   `Test` 태스크는 JVM 호스트 테스트뿐이다 — Android 기기 테스트와 iOS 테스트는 영향을 받지 않는다.
-- **테스트 메서드 이름에 공백이 들어가면 안 된다.** 백틱으로 감싼 이름은 Android 기기에서 실패한다. `screen_behavior_condition`을 사용하라.
+- **테스트 메서드 이름에 공백이 들어가면 안 된다.** 백틱으로 감싼 이름은 Android 기기에서 실패한다. [한국어 단어를 밑줄로 이어라](#테스트-이름--반드시-한국어로).
 
 | 실행 대상 | 명령 |
 |---|---|
@@ -101,7 +111,7 @@ Compose UI 테스트 환경의 내부 dispatcher가 `UnconfinedTestDispatcher`�
 
 ```kotlin
 @Test
-fun loginScreen_showsError_afterFailedLogin_compose1_11() = runComposeUiTest {
+fun 로그인에_실패하면_오류를_표시한다_compose1_11() = runComposeUiTest {
     setContent {
         LoginScreen(viewModel = viewModel)
     }
@@ -127,7 +137,7 @@ fun loginScreen_showsError_afterFailedLogin_compose1_11() = runComposeUiTest {
 
 ```kotlin
 @Test
-fun loginScreen_showsError_afterFailedLogin_pre1_11() = runComposeUiTest {
+fun 로그인에_실패하면_오류를_표시한다_compose1_11_미만() = runComposeUiTest {
     setContent { LoginScreen(viewModel = viewModel) }
     onNodeWithText("Sign in").performClick()
     waitForIdle()
@@ -240,7 +250,7 @@ class LoginScreenUiTest {
     }
 
     @Test
-    fun submittingValidCredentials_navigatesToHome() = runComposeUiTest {
+    fun 올바른_자격_증명을_제출하면_홈으로_이동한다() = runComposeUiTest {
         setContent {
             LoginScreen(viewModel = viewModel, onLoggedIn = { /* assert via flag */ })
         }
@@ -257,7 +267,7 @@ class LoginScreenUiTest {
     }
 
     @Test
-    fun submittingWrongPassword_showsErrorMessage() = runComposeUiTest {
+    fun 잘못된_비밀번호를_제출하면_오류_메시지를_표시한다() = runComposeUiTest {
         fakeAuthRepository.shouldReturnError = true
 
         setContent { LoginScreen(viewModel = viewModel, onLoggedIn = {}) }
@@ -281,7 +291,7 @@ ViewModel은 실제이고, Repository는 기기 경계에서 페이크로 대체
 
 ```kotlin
 @Test
-fun loginThenSeeNotes_withMockedNetwork() = runComposeUiTest {
+fun 로그인하면_서버에서_받은_노트가_보인다() = runComposeUiTest {
     val mockEngine = MockEngine { request ->
         when (request.url.encodedPath) {
             "/login" -> respond("""{"token":"abc"}""", HttpStatusCode.OK)
@@ -352,7 +362,7 @@ class LoginRobot(private val composeUiTest: ComposeUiTest) {
 
 ```kotlin
 @Test
-fun loginThenNotes_happyPath() = runComposeUiTest {
+fun 로그인하면_노트_화면으로_이동한다() = runComposeUiTest {
     LoginRobot(this)
         .setContent(graph)
         .enterCredentials("user@pl.com", "hunter2")
@@ -388,6 +398,7 @@ E2E 스위트가 가치가 높은 흐름(인증, 결제)을 다루고, 단언이
 
 | 안티패턴 | 대신 해야 할 것 |
 |---|---|
+| 영어 테스트 메서드명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로). |
 | Compose 1.11.0+에서 `mainClock.advanceTimeBy(...)`를 잊음 | 항상 Compose 버전을 확인하라. 컴포지션 안에서 코루틴이 실행되면 시계를 진행시켜라. |
 | `Thread.sleep(...)` | `mainClock.advanceTimeBy(...)` 또는 `waitForIdle()`. |
 | `onNodeWithTag(...)`부터 찾음 | `onNodeWithText(...)`나 `onNodeWithContentDescription(...)`을 먼저 사용하라. 테스트 태그는 최후의 수단이다. |

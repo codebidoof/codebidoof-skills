@@ -37,6 +37,16 @@ UI 테스트는:
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `@Test` 메서드명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 이 테스트들은 Android 기기에서 실행되므로 이름에 공백을 쓸 수 없다. 백틱 문장 대신 단어를 밑줄로 이어라: `잘못된_비밀번호를_제출하면_오류_메시지를_표시한다`.
+- 코드 식별자와 고유 명칭(`ViewModel`, `Snackbar`)은 번역하지 말고 원문 그대로 넣어라.
+- 이 규칙은 테스트 메서드명에만 적용된다. 테스트 클래스, `setUp` / `tearDown`, 헬퍼, Robot, 페이크의 이름은 영어로 유지하라.
+
+---
+
 ## 계측 전용 — Robolectric 없음, JVM Compose 없음
 
 이 프로젝트의 모든 UI 테스트는 `androidTest/` 아래에서 **실제 디바이스나 에뮬레이터에서** 실행된다. 두 도구는 명시적으로 배제된다:
@@ -67,7 +77,7 @@ Compose UI 테스트 규칙의 내부 디스패처가 `UnconfinedTestDispatcher`
 
 ```kotlin
 @Test
-fun loginScreen_showsError_afterFailedLogin_compose1_11() {
+fun 로그인에_실패하면_오류를_표시한다_compose1_11() {
     composeTestRule.setContent {
         LoginScreen(viewModel = viewModel)
     }
@@ -93,7 +103,7 @@ fun loginScreen_showsError_afterFailedLogin_compose1_11() {
 
 ```kotlin
 @Test
-fun loginScreen_showsError_afterFailedLogin_pre1_11() {
+fun 로그인에_실패하면_오류를_표시한다_compose1_11_미만() {
     composeTestRule.setContent { LoginScreen(viewModel = viewModel) }
     composeTestRule.onNodeWithText("Sign in").performClick()
     composeTestRule.waitForIdle()
@@ -204,7 +214,7 @@ class LoginScreenTest {
     private fun string(@StringRes id: Int) = composeTestRule.activity.getString(id)
 
     @Test
-    fun submittingValidCredentials_navigatesToHome() {
+    fun 올바른_자격_증명을_제출하면_홈으로_이동한다() {
         composeTestRule.setContent {
             LoginScreen(viewModel = viewModel, onLoggedIn = { /* assert via flag */ })
         }
@@ -221,7 +231,7 @@ class LoginScreenTest {
     }
 
     @Test
-    fun submittingWrongPassword_showsErrorMessage() {
+    fun 잘못된_비밀번호를_제출하면_오류_메시지를_표시한다() {
         fakeAuthRepository.shouldReturnError = true
 
         composeTestRule.setContent { LoginScreen(viewModel = viewModel, onLoggedIn = {}) }
@@ -245,7 +255,7 @@ ViewModel은 실제이고, 리포지토리는 디바이스 경계에서 페이�
 
 ```kotlin
 @Test
-fun loginThenSeeNotes_withMockedNetwork() {
+fun 로그인하면_서버에서_받은_노트가_보인다() {
     val mockEngine = MockEngine { request ->
         when (request.url.encodedPath) {
             "/login" -> respond("""{"token":"abc"}""", HttpStatusCode.OK)
@@ -319,7 +329,7 @@ class LoginRobot(private val composeTestRule: ComposeContentTestRule) {
 
 ```kotlin
 @Test
-fun loginThenNotes_happyPath() {
+fun 로그인하면_노트_화면으로_이동한다() {
     LoginRobot(composeTestRule)
         .setContent(graph)
         .enterCredentials("user@pl.com", "hunter2")
@@ -355,6 +365,7 @@ E2E 스위트가 가치가 높은 흐름(인증, 결제)을 다루고 단언이 
 
 | 안티패턴 | 대신 해야 할 일 |
 |---|---|
+| 영어 테스트 메서드명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로). |
 | Compose 1.11.0+에서 `mainClock.advanceTimeBy(...)`를 잊음 | 항상 Compose 버전을 확인하라. 컴포지션 안에서 코루틴이 실행될 때는 시계를 진행시켜라. |
 | `Thread.sleep(...)` | `mainClock.advanceTimeBy(...)` 또는 `waitForIdle()`. |
 | `onNodeWithTag(...)`부터 손댐 | 먼저 `onNodeWithText(...)`나 `onNodeWithContentDescription(...)`를 사용하라. 테스트 태그는 최후의 수단이다. |

@@ -43,6 +43,16 @@ description: |
 
 ---
 
+## 테스트 이름 — 반드시 한국어로
+
+**모든 `@Test` 메서드명은 예외 없이 한국어로 작성하라.** 프로젝트의 기존 테스트가 영어 이름이더라도 새로 작성하는 테스트는 한국어로 쓴다.
+
+- 이 테스트들은 Android 기기에서 실행되므로 이름에 공백을 쓸 수 없다. 백틱 문장 대신 단어를 밑줄로 이어라: `노트를_추가하면_저장되고_Flow로_방출된다`.
+- 코드 식별자와 고유 명칭(`Flow`, `Room`)은 번역하지 말고 원문 그대로 넣어라.
+- 이 규칙은 테스트 메서드명에만 적용된다. 테스트 클래스, `setUp` / `tearDown`, 헬퍼, 페이크의 이름은 영어로 유지하라.
+
+---
+
 ## "경계"의 의미 — 규칙
 
 디바이스 내부에서는 **모든 것이 실제다**. 디바이스 경계에서는 **모든 것을 페이크로 만든다**.
@@ -110,7 +120,7 @@ class NoteRepositoryRoomTest {
     }
 
     @Test
-    fun insertingNote_persists_andEmitsThroughFlow() = runTest {
+    fun 노트를_추가하면_저장되고_Flow로_방출된다() = runTest {
         repository.notesFlow.test {
             assertThat(awaitItem()).isEmpty()
             repository.upsertNote(Note(id = "1", title = "Hello"))
@@ -128,7 +138,7 @@ teardown에서 항상 `db.close()`하라. 인메모리라고 해서 누수가 �
 
 ```kotlin
 @Test
-fun fetchingNotes_parsesResponse_andStoresLocally() = runTest {
+fun 노트를_가져오면_응답을_파싱해_로컬에_저장한다() = runTest {
     val mockEngine = MockEngine { request ->
         assertThat(request.url.encodedPath).isEqualTo("/notes")
         respond(
@@ -164,7 +174,7 @@ fun fetchingNotes_parsesResponse_andStoresLocally() = runTest {
 
 ```kotlin
 @Test
-fun offlineFirstFlow_servesLocalImmediately_thenSyncsAndEmitsRemote() = runTest {
+fun 로컬_데이터를_즉시_방출한_뒤_동기화된_원격_데이터를_방출한다() = runTest {
     db.noteDao().upsertAll(listOf(NoteEntity("1", "Local Hello")))
     mockEngine.respondWith("""[{"id":"1","title":"Remote Hello"}]""")
 
@@ -219,6 +229,7 @@ Robolectric은 오해를 불러일으킬 정도로만 프레임워크를 시뮬�
 
 | 안티패턴 | 대신 해야 할 일 |
 |---|---|
+| 영어 테스트 메서드명 | [한국어로 작성하라](#테스트-이름--반드시-한국어로). |
 | 실제 서버에 접속하는 실제 네트워크 | 항상 `MockEngine` / `MockWebServer`로 교체하라. |
 | `close()` 없이 여러 테스트에서 같은 인메모리 DB를 재사용 | `@Before` / `@After`에서 테스트마다 빌드하고 닫아라. |
 | 프로덕션 코드가 병렬화하는데 `MockEngine` 요청 순서를 단언 | 순서가 아니라 요청의 *집합*을 단언하라. |
