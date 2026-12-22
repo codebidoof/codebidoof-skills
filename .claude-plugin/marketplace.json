@@ -11,7 +11,16 @@
       "name": "all",
       "description": "전체 스킬 68개 + 서브에이전트 7개",
       "source": "./",
-      "strict": false
+      "strict": false,
+      "agents": [
+        "./subagents/bug-reviewer.md",
+        "./subagents/convention-reviewer.md",
+        "./subagents/issue-validator.md",
+        "./subagents/mutation-worker.md",
+        "./subagents/security-reviewer.md",
+        "./subagents/skip-checker.md",
+        "./subagents/verify-audit.md"
+      ]
     },
     {
       "name": "android",
@@ -42,8 +51,7 @@
         "./skills/kotlin-comments",
         "./skills/kotlin-coroutines",
         "./skills/kotlin-flows"
-      ],
-      "agents": []
+      ]
     },
     {
       "name": "kmp",
@@ -69,8 +77,7 @@
         "./skills/kotlin-comments",
         "./skills/kotlin-coroutines",
         "./skills/kotlin-flows"
-      ],
-      "agents": []
+      ]
     },
     {
       "name": "react",
@@ -89,8 +96,7 @@
         "./skills/react-server-state",
         "./skills/react-ui-components",
         "./skills/react-unit-testing"
-      ],
-      "agents": []
+      ]
     },
     {
       "name": "spring",
@@ -107,8 +113,7 @@
         "./skills/spring-security",
         "./skills/spring-service-layer",
         "./skills/spring-unit-testing"
-      ],
-      "agents": []
+      ]
     },
     {
       "name": "workflow",
@@ -129,6 +134,15 @@
         "./skills/speckit-parallelize-agent-teams",
         "./skills/speckit-parallelize-subagents",
         "./skills/verify"
+      ],
+      "agents": [
+        "./subagents/bug-reviewer.md",
+        "./subagents/convention-reviewer.md",
+        "./subagents/issue-validator.md",
+        "./subagents/mutation-worker.md",
+        "./subagents/security-reviewer.md",
+        "./subagents/skip-checker.md",
+        "./subagents/verify-audit.md"
       ]
     }
   ]

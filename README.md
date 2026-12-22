@@ -57,7 +57,7 @@ npx skills add codebidoof/codebidoof-skills --list                       # 설�
 git clone https://github.com/codebidoof/codebidoof-skills
 cp -R codebidoof-skills/skills/android-navigation ~/.claude/skills/   # 하나만
 cp -R codebidoof-skills/skills/* ~/.claude/skills/                    # 전체
-cp codebidoof-skills/agents/*.md ~/.claude/agents/                    # 서브에이전트
+cp codebidoof-skills/subagents/*.md ~/.claude/agents/                 # 서브에이전트
 ```
 
 Windows PowerShell:
@@ -65,7 +65,7 @@ Windows PowerShell:
 ```powershell
 git clone https://github.com/codebidoof/codebidoof-skills
 Copy-Item -Recurse codebidoof-skills\skills\* $HOME\.claude\skills\
-Copy-Item codebidoof-skills\agents\*.md $HOME\.claude\agents\
+Copy-Item codebidoof-skills\subagents\*.md $HOME\.claude\agents\
 ```
 
 ### 일반 챗봇
@@ -240,7 +240,7 @@ KMP 프로젝트라면 `android-` 대신 `kmp-` 스킬을 쓰면 됩니다. 단,
 
 ## 서브에이전트
 
-`agents/` 폴더의 서브에이전트입니다. 플러그인 `all` 또는 `workflow`로 설치하면 함께 설치되고, 그 외 방식이라면 `~/.claude/agents/`에 직접 복사해야 합니다.
+`subagents/` 폴더의 서브에이전트입니다. 플러그인 `all` 또는 `workflow`로 설치하면 함께 설치되고, 그 외 방식이라면 `~/.claude/agents/`에 직접 복사해야 합니다.
 
 | 에이전트 | 역할 | 사용하는 스킬 |
 |---|---|---|
