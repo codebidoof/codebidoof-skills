@@ -226,7 +226,7 @@ UI 모델에는 항상 `Ui` 접미사를 붙인다(예: `NoteUi`, `TodoItemUi`).
  
 ## Composable 구조
 
-Root와 Screen Composable은 모두 **같은 파일**(예: `NoteListScreen.kt`)에 둔다.
+Root와 Screen Composable, 그리고 Screen의 `@Preview` 함수는 모두 **같은 파일**(예: `NoteListScreen.kt`)에 둔다. Preview만 모아 둔 별도의 파일을 만들지 마라.
 
 ### Root Composable (`Root` 접미사)
 

@@ -330,6 +330,8 @@ fun Modifier.roundedBackground(color: Color, radius: Dp) =
 
 만드는 모든 컴포넌트는 **렌더링할 수 있는 모든 구별되는 상태**에 대한 `@Preview`를 **반드시** 함께 제공해야 한다. 이것은 선택 사항이 아니며 "정상 경로(happy path)만 preview하라"는 뜻도 아니다. 시각적으로 구별되는 상태가 다섯 개인 컴포넌트에는 preview가 다섯 개 있어야 한다. 각 상태가 preview 패널에서 독립적으로 보이고 훑어볼 수 있도록 별도의 `@Preview` 함수를 사용하라 — `PreviewParameter`는 **절대** 사용하지 마라.
 
+Preview는 **반드시** 대상 Composable과 **같은 파일**에 작성하라 — `NoteItem`의 preview는 `NoteItem.kt`에 둔다. `NoteItemPreview.kt`나 `previews` 패키지처럼 preview만 모아 둔 별도의 파일을 만들지 마라. 컴포넌트를 다른 파일로 추출하거나 옮길 때는 그 preview도 함께 옮겨라. 이렇게 하면 컴포넌트와 preview가 함께 변경되고, preview 함수를 `private`으로 유지할 수 있으며, `private` Composable도 preview할 수 있다.
+
 컴포넌트가 화면에서 다르게 보일 때마다 그 상태는 *구별되는* 상태다. 컴포넌트의 입력과 환경으로부터 기계적으로 열거하고, 경우마다 preview 하나씩을 작성하라:
 
 - **UI에 영향을 주는 모든 `Boolean` / `enum` 파라미터의 각 값** — `isSelected` true *와* false, `isExpanded` true *와* false, 각 `enum` 변형. 두 boolean이 모두 모양을 바꾼다면 하나만이 아니라 의미 있는 조합을 preview하라.
@@ -490,5 +492,6 @@ Icon(
 - [ ] 사용자에게 보이는 모든 문자열은 `stringResource`를 통한다
 - [ ] 애니메이션은 `graphicsLayer {}` / `offset {}` 람다 안에서 읽는다
 - [ ] 구별되는 상태마다 `@Preview` 하나 — UI에 영향을 주는 모든 `Boolean`/`enum` 값, 콘텐츠/데이터 변형, 짧은 *및* 긴 텍스트, 라이트 *및* 다크 테마, 그리고 레이아웃이 재배치될 수 있는 곳마다 width/`fontScale` preview — 모두 앱 테마로 감싼다
+- [ ] 모든 `@Preview`는 별도의 preview 파일이 아니라 대상 Composable과 같은 파일에 `private` 함수로 둔다
 - [ ] 범위에 따라 가시성을 설정한다: `private` / `internal` / `public`
 - [ ] 정말로 필요하지 않다면 effect 핸들러를 쓰지 않는다
