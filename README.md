@@ -1,7 +1,7 @@
 # codebidoof-skills
 
 Android, Kotlin Multiplatform, React, Spring Boot 개발과 계획·리뷰·검증 워크플로를 위한 **한국어 에이전트 스킬 모음**입니다.
-스킬 67개와 서브에이전트 7개로 구성되어 있으며, Claude Code를 비롯해 `SKILL.md`를 지원하는 에이전트에서 사용할 수 있습니다.
+스킬 68개와 서브에이전트 7개로 구성되어 있으며, Claude Code를 비롯해 `SKILL.md`를 지원하는 에이전트에서 사용할 수 있습니다.
 
 ## 목차
 
@@ -76,9 +76,9 @@ Copy-Item codebidoof-skills\agents\*.md $HOME\.claude\agents\
 
 | 묶음 | 설치 명령 | 포함 내용 |
 |---|---|---|
-| `all` | `/plugin install all@codebidoof-skills` | 스킬 67개 전체 + 서브에이전트 7개 |
-| `android` | `/plugin install android@codebidoof-skills` | `android-*` 19개 + `compose-adaptive-layouts`, `kotlin-coroutines`, `kotlin-flows` |
-| `kmp` | `/plugin install kmp@codebidoof-skills` | `kmp-*` 12개 + `android-background`, `android-version-catalog`, `compose-adaptive-layouts`, `kotlin-coroutines`, `kotlin-flows` |
+| `all` | `/plugin install all@codebidoof-skills` | 스킬 68개 전체 + 서브에이전트 7개 |
+| `android` | `/plugin install android@codebidoof-skills` | `android-*` 19개 + `compose-adaptive-layouts`, `kotlin-comments`, `kotlin-coroutines`, `kotlin-flows` |
+| `kmp` | `/plugin install kmp@codebidoof-skills` | `kmp-*` 12개 + `android-background`, `android-version-catalog`, `compose-adaptive-layouts`, `kotlin-comments`, `kotlin-coroutines`, `kotlin-flows` |
 | `react` | `/plugin install react@codebidoof-skills` | `react-*` 11개 |
 | `spring` | `/plugin install spring@codebidoof-skills` | `spring-*` 9개 |
 | `workflow` | `/plugin install workflow@codebidoof-skills` | 계획·설계·리뷰·검증·커밋 스킬 13개 + 서브에이전트 7개 |
@@ -185,6 +185,7 @@ KMP 프로젝트라면 `android-` 대신 `kmp-` 스킬을 쓰면 됩니다. 단,
 
 | 스킬 | 설명 | 함께 쓰면 좋은 스킬 |
 |---|---|---|
+| `kotlin-comments` | 한국어 KDoc과 본문 인라인 주석 작성 스타일 | `android-compose-components` 또는 `kmp-compose-components` |
 | `kotlin-coroutines` | 코루틴, 취소 안전성, 구조화된 동시성, 병렬 실행 | `kotlin-flows` |
 | `kotlin-flows` | Flow 타입, 연산자, 백프레셔, 생명주기 인식 수집 | `kotlin-coroutines` |
 | `compose-adaptive-layouts` | 기기 구성에 따라 구조가 다른 적응형 레이아웃 | `android-compose-components` 또는 `kmp-compose-components` |

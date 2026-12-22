@@ -9,13 +9,13 @@
   "plugins": [
     {
       "name": "all",
-      "description": "전체 스킬 67개 + 서브에이전트 7개",
+      "description": "전체 스킬 68개 + 서브에이전트 7개",
       "source": "./",
       "strict": false
     },
     {
       "name": "android",
-      "description": "Android 스킬 22개 (아키텍처, 데이터, DI, 내비게이션, 테스트, UI 검증, 코루틴/Flow)",
+      "description": "Android 스킬 23개 (아키텍처, 데이터, DI, 내비게이션, 테스트, UI 검증, 코루틴/Flow, 주석)",
       "source": "./",
       "strict": false,
       "skills": [
@@ -39,6 +39,7 @@
         "./skills/android-unit-testing",
         "./skills/android-version-catalog",
         "./skills/compose-adaptive-layouts",
+        "./skills/kotlin-comments",
         "./skills/kotlin-coroutines",
         "./skills/kotlin-flows"
       ],
@@ -46,7 +47,7 @@
     },
     {
       "name": "kmp",
-      "description": "Kotlin Multiplatform 스킬 17개 (KMP 전용 12개 + 백그라운드 작업, 적응형 레이아웃, 버전 카탈로그, 코루틴/Flow)",
+      "description": "Kotlin Multiplatform 스킬 18개 (KMP 전용 12개 + 백그라운드 작업, 적응형 레이아웃, 버전 카탈로그, 코루틴/Flow, 주석)",
       "source": "./",
       "strict": false,
       "skills": [
@@ -65,6 +66,7 @@
         "./skills/android-background",
         "./skills/android-version-catalog",
         "./skills/compose-adaptive-layouts",
+        "./skills/kotlin-comments",
         "./skills/kotlin-coroutines",
         "./skills/kotlin-flows"
       ],
