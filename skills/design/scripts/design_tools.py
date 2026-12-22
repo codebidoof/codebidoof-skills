@@ -106,7 +106,7 @@ def resolve_ref(value, primitives, path):
 
 def load_tokens(path):
     try:
-        data = json.loads(Path(path).read_text())
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as e:
         fail(f"{path}: invalid JSON: {e}")
     themes = data.get("meta", {}).get("themes") or list(data.get("color", {}).keys())
@@ -293,7 +293,7 @@ class Builder:
             fail(f"include cycle: {' -> '.join(str(p) for p in stack + (path,))}")
         if not path.exists():
             fail(f"include not found: {path}")
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8-sig")
         self.lint_source(path, text)
 
         def inc(m):
@@ -356,17 +356,25 @@ def cmd_build(args):
     standalone = ('<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
                   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
                   + fragment + "\n</html>\n")
-    out.write_text(standalone)
+    out.write_text(standalone, encoding="utf-8")
     art = out.parent / ".artifact" / out.name
     art.parent.mkdir(exist_ok=True)
-    art.write_text(fragment + "\n")
+    art.write_text(fragment + "\n", encoding="utf-8")
     print(f"Built {out} ({len(standalone) // 1024} KB) and {art} for publishing")
 
 
 def find_chrome():
+    # Windows installers don't add browsers to PATH. Edge is Chromium-based, so it works as a fallback.
+    win_roots = [os.environ.get(v) for v in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")]
+    win_browsers = [os.path.join(root, *rel) for rel in (
+        ("Google", "Chrome", "Application", "chrome.exe"),
+        ("Chromium", "Application", "chrome.exe"),
+        ("Microsoft", "Edge", "Application", "msedge.exe"),
+    ) for root in win_roots if root]
     for c in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
               "/Applications/Chromium.app/Contents/MacOS/Chromium",
-              shutil.which("google-chrome") or "", shutil.which("chromium") or "", shutil.which("chrome") or ""]:
+              shutil.which("google-chrome") or "", shutil.which("chromium") or "", shutil.which("chrome") or "",
+              *win_browsers]:
         if c and os.path.exists(c):
             return c
     fail("Chrome not found")
@@ -385,6 +393,9 @@ def cmd_shot(args):
 
 
 def main():
+    # Messages can quote non-ASCII source lines; Windows consoles often default to a legacy code page.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
