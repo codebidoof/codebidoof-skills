@@ -18,7 +18,7 @@ disable-model-invocation: false
 
 `$ARGUMENTS`는 선택 사항이다. 인식되는 유일한 플래그는 다음과 같다:
 
-- `--base=<ref>` — diff할 대상 git ref. 기본값: `master`.
+- `--base=<ref>` — diff할 대상 git ref. 생략하면 저장소의 기본 브랜치를 자동 감지한다 (Stage 0).
 
 그 밖의 토큰, 잘못된 형식의 플래그, 인식되지 않는 형태 → `Notes`에 문제의 토큰을 담아 `INVALID_INVOCATION`(Stage 7 형식)을 출력하고 멈춰라.
 
@@ -37,10 +37,21 @@ disable-model-invocation: false
 
 ---
 
-## Stage 0 — 인자 파싱
+## Stage 0 — 인자 파싱 + 베이스 결정
 
-1. `$ARGUMENTS`를 토큰화하라. 비어 있으면 → 기본값(`base=master`).
-2. 각 토큰에 대해 `--base=<ref>`와 매칭하라. 그 밖의 것은 → `INVALID_INVOCATION`(Stage 7 형식)을 출력하고 멈춰라.
+1. `$ARGUMENTS`를 토큰화하라. 비어 있으면 → 3번의 자동 감지로 `<base>`를 정하라.
+2. 각 토큰에 대해 `--base=<ref>`와 매칭하라. 그 밖의 것은 → `INVALID_INVOCATION`(Stage 7 형식)을 출력하고 멈춰라. `git rev-parse --verify --quiet "<ref>^{commit}"`가 실패하면 존재하지 않는 ref이므로 역시 `INVALID_INVOCATION`이다.
+3. `--base`가 없으면 다음을 실행하고, 출력된 ref를 `<base>`로 사용하라:
+
+   ```bash
+   for ref in "$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD)" origin/main origin/master main master; do
+     [ -n "$ref" ] && git rev-parse --verify --quiet "$ref^{commit}" >/dev/null && { echo "$ref"; break; }
+   done
+   ```
+
+   출력이 비어 있으면 → `Notes`에 "베이스 브랜치를 감지하지 못함. `--base=<ref>`를 지정하라"를 담아 `INVALID_INVOCATION`을 출력하고 멈춰라. 추측하지 마라.
+
+이후 모든 단계의 `<base>`는 여기서 정한 ref다. 최종 출력의 `Notes`에 사용한 베이스를 항상 적어라 (예: `base: origin/main (자동 감지)`).
 
 ## Stage 1 — 건너뛰기 검사
 
@@ -102,27 +113,29 @@ PASS / FAIL과 실패한 테스트의 전체 이름을 글자 그대로 기록�
 
 검증된 집합을 **HIGH 신뢰도 + severity ∈ {BLOCKER, MAJOR}**로 필터링하라. 그 밖의 모든 것은 버린다 (MEDIUM 또는 LOW 신뢰도 결과 전부, 그리고 검증되었더라도 MINOR / NIT 심각도 전부). 남은 집합이 네가 보고하고 판정에 반영하는 것이다.
 
-## Stage 7 — 초기 판정 집계 + /tmp에 리포트 작성
+## Stage 7 — 초기 판정 집계 + 임시 디렉터리에 리포트 작성
 
 초기 판정 우선순위 (먼저 일치하는 것이 이긴다):
 
-1. `INVALID_INVOCATION` — Stage 0이 인자를 거부함.
+1. `INVALID_INVOCATION` — Stage 0이 인자를 거부했거나 베이스를 정하지 못함.
 2. `SKIPPED` — Stage 1이 건너뛰라고 했거나 diff가 비어 있음.
 3. `TESTS_FAILED` — Stage 5가 실패를 하나라도 보고함.
 4. `FIXES_REQUIRED` — Stage 6에서 남은 발견 사항에 BLOCKER 또는 MAJOR가 하나라도 있음.
 5. `PASS` — 위의 어느 것도 아님.
 
-### 초기 리포트를 /tmp에 작성 (Stage 8의 입력)
+### 초기 리포트를 임시 디렉터리에 작성 (Stage 8의 입력)
 
 초기 판정이 `SKIPPED` 또는 `INVALID_INVOCATION`이면, Stage 7의 나머지와 Stage 8 전체를 건너뛰어라 — 감사할 발견 사항이 없다. 초기 판정과 `Notes` 이유를 사용해 최종 출력(Stage 9 형식)을 바로 출력하라.
 
-그렇지 않으면:
+그렇지 않으면 임시 디렉터리를 **한 번만** 만들어라:
 
 ```bash
-mkdir -p /tmp/foldio-verify.$$
+d=$(mktemp -d "${TMPDIR:-/tmp}/verify.XXXXXX") && { cygpath -m "$d" 2>/dev/null || (cd "$d" && pwd -P); }
 ```
 
-다음 내용을 `/tmp/foldio-verify.$$/report.md`에 `Write`하라:
+출력된 절대 경로가 `<report_dir>`이다. 이후에는 이 경로를 글자 그대로 사용하라. `Write` / `Read`와 서브에이전트 페이로드에 `/tmp/...`, `$d`, `$$`를 넣지 마라 — 파일 도구는 셸 변수를 치환하지 않고, Windows에서는 Git Bash의 `/tmp`를 다른 위치로 해석한다.
+
+다음 내용을 `<report_dir>/report.md`에 `Write`하라:
 
 ```
 ## Verdict
@@ -146,8 +159,8 @@ Stage 7이 `SKIPPED` 또는 `INVALID_INVOCATION`에서 단락되었으면 건너
 
 `verify-audit` `Agent` 호출을 **한 번** 디스패치하라. 페이로드:
 
-- `report_path` — `/tmp/foldio-verify.$$/report.md`.
-- `audit_output_path` — `/tmp/foldio-verify.$$/audit.md`.
+- `report_path` — `<report_dir>/report.md`.
+- `audit_output_path` — `<report_dir>/audit.md`.
 - `changed_files` — Stage 1의 `changed_files` 목록 (줄바꿈으로 구분).
 - `discovered_files` — Stage 2의 `discovered_files` 목록 (줄바꿈으로 구분된 절대 경로).
 - `worktree_root` — 저장소 루트의 절대 경로 (`git rev-parse --show-toplevel`의 출력).
@@ -188,7 +201,7 @@ Stage 7의 용어를 사용해 감사 후 발견 사항 목록으로부터 **판
 <the full markdown table from Stage 8, including CUT rows so the user sees what was filtered and why>
 
 ## Notes
-<anything noteworthy; reason for SKIPPED / INVALID_INVOCATION; brief comment if the audit changed the verdict>
+<base used; anything noteworthy; reason for SKIPPED / INVALID_INVOCATION; brief comment if the audit changed the verdict>
 ```
 
 비어 있거나 해당하지 않는 섹션은 생략하라. 출력한 뒤 멈춰라.

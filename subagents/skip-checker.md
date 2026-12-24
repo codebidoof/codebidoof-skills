@@ -9,7 +9,7 @@ model: haiku
 
 ## 입력 필드 (디스패치 프롬프트 안)
 
-- `diff_command` — diff를 생성하는 Bash 명령 (예: `git diff master...HEAD -- <files>`), 또는
+- `diff_command` — diff를 생성하는 Bash 명령 (예: `git diff <base>...HEAD -- <files>`), 또는
 - `diff_text` — diff 내용 그 자체.
 - `changed_files` — 줄바꿈으로 구분된 변경 파일 경로 목록 (diff를 읽기 전 빠른 분류용).
 
