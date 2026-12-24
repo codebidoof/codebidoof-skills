@@ -10,11 +10,12 @@ model: opus
 ## 입력 필드 (디스패치 프롬프트 안)
 
 - `issue` — 리뷰어가 출력한 JSON 객체 (category, severity, file, line, title, evidence, explanation, 선택적으로 `rule_citation` 또는 `spec_reference`).
+- `repo_root` — 리뷰할 코드가 있는 디렉터리의 절대 경로. `issue.file`과 테스트 트리는 반드시 이 경로 아래에서 `Read` / `Grep`하라. 현재 작업 디렉터리는 다른 브랜치일 수 있다.
 - 그 밖의 컨텍스트는 없다. 부모의 추론에 영향받지 않도록 **너는 의도적으로 전체 diff를 받지 않는다**.
 
 ## 검증 방법
 
-1. `issue.file`의 파일을 `issue.line` 주변 줄에 초점을 맞춰 읽어라 (충분한 컨텍스트를 읽어라 — 보통 ±50줄).
+1. `<repo_root>/<issue.file>`을 `issue.line` 주변 줄에 초점을 맞춰 읽어라 (충분한 컨텍스트를 읽어라 — 보통 ±50줄).
 2. 이슈가 `rule_citation.source` 마크다운 파일을 인용하면, 그 파일을 Read하여 인용된 규칙이 글자 그대로 존재하는지 확인하라.
 3. 이슈가 `spec_reference`를 인용하면, spec/contracts/tasks 마크다운을 Grep하여 해당 조항이 존재하는지 확인하라.
 4. 판단하라: 이 이슈는 설명된 대로 실재하는가?

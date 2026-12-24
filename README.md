@@ -230,7 +230,7 @@ KMP 프로젝트라면 `android-` 대신 `kmp-` 스킬을 쓰면 됩니다. 단,
 | `architecture-decision-record` | MADR 형식 ADR 작성 | `careful-planning` |
 | `agent-onboarding` | 코드베이스 특정 영역에 대한 AI 세션 온보딩 문서 작성 | `handoff` |
 | `handoff` | 세션 연속성을 위한 핸드오프 문서 작성·재개 | `agent-onboarding`, `git-commit` |
-| `verify` | diff 리뷰와 테스트를 묶은 로컬 검증 게이트 | 서브에이전트 6개 (필수), `git-commit`, `never-again` |
+| `verify` | diff 리뷰와 테스트를 묶은 로컬 검증 게이트. `--pr=<번호>`로 GitHub PR도 리뷰 (`gh` 로그인 필요) | 서브에이전트 6개 (필수), `git-commit`, `never-again` |
 | `never-again` | 코드 피드백을 자동 검사로 바꿔 같은 실수 방지 | `verify` |
 | `git-commit` | 변경 사항을 원자적인 Conventional Commits로 커밋 | `verify`, `handoff` |
 | `openspec-artifact-review` | OpenSpec 산출물을 리뷰어 서브에이전트 4개로 리뷰 | `openspec-artifact-review-light` |
@@ -272,6 +272,10 @@ KMP 프로젝트라면 `android-` 대신 `kmp-` 스킬을 쓰면 됩니다. 단,
 
 ```
 /verify
+```
+
+```
+/verify --pr=123
 ```
 
 ## 라이선스

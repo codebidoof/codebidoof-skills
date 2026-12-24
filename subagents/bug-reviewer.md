@@ -17,6 +17,7 @@ model: opus
 - `diff` — unified diff 텍스트, 또는 이를 생성하는 `diff_command` Bash 명령.
 - `diff_summary` — 무엇이 바뀌었는지에 대한 5–10줄의 사실 기반 요약 (오케스트레이터의 Stage 3에서 생성).
 - `discovered_files` — 오케스트레이터가 근거 자료(ground truth)로 수집한 CLAUDE.md / constitution / spec / contract 경로 목록.
+- `repo_root` — 리뷰할 코드가 있는 디렉터리의 절대 경로. 저장소 기준 상대 경로는 모두 여기에 붙여서 `Read` / `Grep` / `Glob`하라. 현재 작업 디렉터리는 다른 브랜치일 수 있다. 출력의 `file`은 계속 상대 경로로 적어라.
 
 ## 지적할 것 (심각도: 명백히 복구 가능한 성능 저하가 아니면 BLOCKER)
 

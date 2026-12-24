@@ -9,9 +9,10 @@ model: haiku
 
 ## 입력 필드 (디스패치 프롬프트 안)
 
-- `diff_command` — diff를 생성하는 Bash 명령 (예: `git diff <base>...HEAD -- <files>`), 또는
+- `diff_command` — diff를 생성하는 Bash 명령 (예: `git -C <repo_root> diff <base>...HEAD -- <files>`), 또는
 - `diff_text` — diff 내용 그 자체.
 - `changed_files` — 줄바꿈으로 구분된 변경 파일 경로 목록 (diff를 읽기 전 빠른 분류용).
+- `repo_root` — 리뷰할 코드가 있는 디렉터리의 절대 경로. 파일을 직접 읽을 때는 이 경로 아래에서 읽어라.
 
 `diff_command`가 주어지면 항상 실행하라. `diff_command`도 있는데 `diff_text`만 믿어서는 절대 안 된다.
 

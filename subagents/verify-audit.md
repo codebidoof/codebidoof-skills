@@ -23,7 +23,7 @@ model: sonnet
 - `audit_output_path` — 감사 테이블을 Write해야 하는 절대 경로.
 - `changed_files` — 오케스트레이터가 범위 안으로 간주한, 줄바꿈으로 구분된 파일 목록 (트리거 5: 범위 밖 경로에 사용).
 - `discovered_files` — 오케스트레이터가 근거 자료로 읽은, 줄바꿈으로 구분된 마크다운 경로 목록 (CLAUDE.md, AGENTS.md, constitution, spec, contracts 등). 트리거 4: 인용된 규칙 확인에 사용.
-- `worktree_root` — `git log` / `git show` 조회를 위한 저장소 루트의 절대 경로.
+- `worktree_root` — 리뷰할 코드가 있는 디렉터리의 절대 경로. 발견 사항의 상대 경로는 이 아래에서 `Read` / `Grep`하고, `git log` / `git show`도 `git -C <worktree_root>`로 조회하라. 현재 작업 디렉터리는 다른 브랜치일 수 있다.
 
 ## 발견 사항 트리거
 
