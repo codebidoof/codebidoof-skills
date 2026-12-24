@@ -1,32 +1,35 @@
 ---
 name: android-preview-figma-verify
 description: |
-  렌더링된 단일 Compose @Preview를 단일 Figma 프레임과 비교하고
+  렌더링된 Compose @Preview를 시안의 프레임 하나와 비교하고
   시각적/구조적 차이를 심각도별로 등급을 매긴 이슈 목록으로
-  호출한 에이전트에게 보고한다. 디바이스나 에뮬레이터가 **전혀** 필요 없다 — android CLI의
-  `render-compose-preview`를 통해 Android Studio에서 바로 프리뷰를 렌더링하므로,
+  호출한 에이전트에게 보고한다. 디바이스나 에뮬레이터가 **전혀** 필요 없다 — prevue로
+  프리뷰를 렌더링하며, prevue가 없는 환경에서만 android CLI의 `render-compose-preview`를 쓴다.
   가로 모드, 태블릿, 상태별 프리뷰를 포함한 모든 @Preview에서 동작한다.
-  호출한 에이전트가 정확한 프리뷰(파일 + Composable 이름)와 정확한 Figma 프레임(node-id가 포함된 URL)을
-  **둘 다** 제공한다. 이 스킬은 짝을 절대 추측하지 않는다. Figma를 단일 진실 공급원으로
+  호출한 에이전트가 정확한 프리뷰(파일 + Composable 이름)와 정확한 시안 프레임
+  (node-id가 포함된 Figma URL, .pen 파일의 프레임, HTML 목업의 화면 중 하나)을
+  **둘 다** 제공한다. 이 스킬은 짝을 절대 추측하지 않는다. 시안을 단일 진실 공급원으로
   취급한다. 보고만 한다 — 코드를 절대 수정하지 않는다.
-  호출자가 앱을 실행하지 **않고** Compose 프리뷰를 디자인과 대조하려 할 때마다
-  이 스킬을 사용하라: "이 프리뷰를 Figma와 비교해 줘", "<SomethingPreview>를 node-id ...와 대조해 검증해 줘", "이 프리뷰가 디자인과 일치해?",
-  "프리뷰를 렌더링해서 Figma와 diff해 줘", "내 Compose 프리뷰를 목업과 대조해 확인해 줘", 또는 화면을 만들거나 변경한 뒤 검증할 Figma
-  프레임이 있고 디바이스가 연결되어 있지 않을 때. 디바이스/에뮬레이터에서 **실제로** 실행 중인
-  화면과 대조하려면 대신 android-ui-screenshot-verify(시각적)
-  또는 android-ui-verify(구조적/uiautomator)를 사용하라.
+  Compose 화면이나 컴포넌트를 시안과 대조하려 할 때마다 이 스킬을 사용하라:
+  "UI 검증해 줘", "Figma와 비교해 줘", "이 프리뷰를 시안과 비교해 줘",
+  "이거 디자인과 일치해?", "제대로 보여?", "내 Compose 프리뷰를 목업과 대조해 확인해 줘",
+  또는 시안이 있는 화면을 만들거나 변경한 뒤. 클릭, 입력, 내비게이션 같은 동작 확인에는
+  대신 android-ui-testing으로 계측 테스트를 작성하라.
 ---
 
-# Compose 프리뷰 ↔ Figma 프레임 검증
+# Compose 프리뷰 ↔ 시안 프레임 검증
 
-Compose `@Preview` 하나를 이미지로 렌더링하고, Figma 프레임 하나를 가져와,
+Compose `@Preview` 하나를 이미지로 렌더링하고, 시안 프레임 하나를 가져와,
 차이를 심각도별 등급 목록으로 보고한다. 호출한 에이전트가 코드를 고치고
 필요하면 다시 호출한다. **이 스킬은 보고만 한다 — Compose 코드를 절대 수정하지 않는다.**
 
 핵심은 앱을 빌드하거나 배포하기도 *전에* 디자인 드리프트를 잡아내는 것이다.
-Android Studio에서 프리뷰를 직접 렌더링하므로, 디바이스에서 도달하기 번거로운
+프리뷰를 직접 렌더링하므로, 디바이스에서 도달하기 번거로운
 상태들(오류 콜아웃, 빈 상태, 특정 다중 선택 조합, 가로 모드, 태블릿)도 확인할 수 있다 — 각각이 자신만의
 `@Preview`를 가지며, 호출자가 이 스킬에 정확히 그 프리뷰를 지정한다.
+
+이 스킬은 **모양만** 본다. 눌렀을 때의 결과, 입력, 포커스 이동, 뒤로 가기, 시맨틱은
+`android-ui-testing`의 계측 테스트로 확인한다. 프리뷰로 확인한 모양을 디바이스에서 다시 확인하지 마라.
 
 ## 형제 스킬들과의 차이
 
@@ -34,10 +37,11 @@ Android Studio에서 프리뷰를 직접 렌더링하므로, 디바이스에서 
 |---|---|---|---|
 | 소스 | 렌더링된 `@Preview` 이미지 | 실제 디바이스 스크린샷 | 실제 디바이스 uiautomator XML |
 | 디바이스 필요 여부 | **아니오** | 예 | 예 |
-| 잡아내는 것 | 텍스트, 색상, 아이콘, 간격, 모서리 반경, 구조 | 겹침, 잘림, 색상, 아이콘 | 계층 구조, 텍스트, dp 크기 |
+| 호출 방식 | 에이전트가 자동으로 | 사용자가 직접 입력할 때만 | 사용자가 직접 입력할 때만 |
+| 잡아내는 것 | 텍스트, 색상, 아이콘, 간격, 모서리 반경, 구조, 겹침, 잘림 | 겹침, 잘림, 색상, 아이콘 | 계층 구조, 텍스트, dp 크기 |
 
-실행 중인 앱이 없고 — 소스 코드, 프리뷰, Figma 프레임만 있을 때
-이 스킬을 선택하라.
+기본으로 이 스킬을 선택하라. 나머지 둘은 프리뷰로 그릴 수 없는 화면이나
+실제 디바이스에서만 생기는 문제를 볼 때 사용자가 직접 호출한다.
 
 ## 이 스킬이 피하도록 설계된 환각 위험
 
@@ -47,7 +51,7 @@ Android Studio에서 프리뷰를 직접 렌더링하므로, 디바이스에서 
 안전장치가 있다:
 
 1. **호출자가 짝을 선택한다.** 이 스킬은 일치하는 프리뷰를 찾으려고 코드베이스를
-   검색하거나 일치하는 프레임을 찾으려고 Figma를 탐색하지 않는다. 주어진 것을
+   검색하거나 일치하는 프레임을 찾으려고 시안을 탐색하지 않는다. 주어진 것을
    정확히 그대로 받는다. 입력이 잘못되었다면, 그것은 호출자가 고칠 일이다.
 2. **상태 일치 게이트(아래).** 단 하나의 발견 사항이라도 보고하기 전에, 프리뷰가
    프레임이 묘사하는 *같은 상태*를 실제로 렌더링하는지 확인하라. "6개 중 3개 항목 선택됨"을
@@ -62,41 +66,64 @@ Android Studio에서 프리뷰를 직접 렌더링하므로, 디바이스에서 
 1. **Compose 프리뷰** — 파일 경로 **와** `@Preview` Composable 함수
    이름, 예:
    `feature/auth/.../signin/SignInScreen.kt` + `SignInScreenWrongCredentialsCalloutPreview`.
-2. **Figma 프레임** — `node-id`가 포함된 Figma URL, 예:
-   `https://www.figma.com/design/<fileKey>/Foldio?node-id=1-857`. 여기서
-   `fileKey`와 `nodeId`를 추출하라(`node-id=1-857` → nodeId `1:857`).
+2. **시안 프레임** — 다음 중 하나:
+   - **Figma**: `node-id`가 포함된 URL, 예:
+     `https://www.figma.com/design/<fileKey>/Foldio?node-id=1-857`. 여기서
+     `fileKey`와 `nodeId`를 추출하라(`node-id=1-857` → nodeId `1:857`).
+   - **`.pen` 파일**: 파일 경로와 프레임의 이름 또는 id.
+   - **HTML 목업**: 파일 경로와 화면을 가리키는 선택자나 제목.
 
 어느 한쪽이라도 없으면, 멈추고 호출자에게 요청하라. 추측하지 마라.
+
+시안과 다르게 만들기로 문서에 정해 둔 부분이 있으면 호출자가 함께 알려 준다(선택).
 
 ## 0단계 — 사전 조건 게이트
 
 다른 무엇을 하기 전에 환경이 이 작업을 할 수 있는지 확인하라. 확인이
 실패하면, 멈추고 정확히 무엇이 빠졌는지 보고하라 — 억지로 진행하지 마라.
 
-1. **프리뷰 렌더링이 가능한 android CLI.** `android studio check`를 실행하라.
-   `android` 명령이 없다면, 사용자에게 알려라: *"This skill needs the
-   `android-cli` skill (the `android` command-line tool). Install it, then
-   re-invoke."* 사용하는 구체적인 기능은
-   `android studio render-compose-preview`다 — `android --help` / `android
-   studio --help`에 그것이 나열되지 않으면 CLI가 너무 오래된 것이다: 사용자에게
-   `android update`를 실행하라고 알려라.
-2. **Android Studio가 프로젝트를 연 상태로 실행 중이다.** `android studio check`는
-   열린 프로젝트와 그 상태를 나열한다. 대상 프로젝트가 나타나야 하고
-   `READY`여야 한다. 실행 중인 Studio 인스턴스가 없거나 프로젝트가 열려 있지 않으면,
-   사용자에게 Android Studio에서 프로젝트를 열고 인덱싱이 끝날 때까지 기다리라고 알려라.
-3. **고유한 프로젝트 이름.** `render-compose-preview`는 `--project=<name>`을 통해
-   **이름**으로 프로젝트를 선택하며, *경로*는 거부된다. 열린 두
-   프로젝트가 같은 이름을 공유하면(실제로 일어난다 — 예: 두 개의 "Foldio"
-   프로젝트가 동시에 열려 있음), 모든 `--project` 값이
-   `No project with name ...`으로 실패한다. `android studio check`에 중복 이름이 보이면,
-   멈추고 사용자에게 의도한 하나를 제외한 모두를 닫게 한 다음 다시 호출하라.
-4. **Figma MCP 접근 가능.** `mcp__plugin_figma_figma__get_design_context`
-   도구를 호출할 수 있어야 한다. 그렇지 않으면 사용자에게 Figma MCP 서버를 연결하라고 알려라.
+1. **렌더링 도구.** 세션에 prevue 도구(`show`, `wait`, `card`)가 있으면 prevue를 쓴다.
+   이름만 나열되어 있어도 있는 것이다 — 불러와서 써라. 없을 때만
+   아래 "prevue가 없을 때"를 따르라.
+2. **시안을 읽을 도구.** Figma는 Figma MCP의 `get_design_context`, `.pen`은 pencil MCP가
+   필요하다. 없으면 사용자에게 해당 MCP 서버를 연결하라고 알려라. HTML은 파일만 있으면 된다.
 
-## 1단계 — 프리뷰 렌더링 (이미지 + 시맨틱)
+## 1단계 — 프리뷰 렌더링
 
-호출자가 지정한 정확한 Composable을 렌더링하여, 이미지와
-시맨틱 트리를 모두 캡처하라:
+먼저 `prevue` 스킬을 불러와 그 절차를 따르라. 여기에는 이 검증에 필요한 것만 적는다.
+
+- **처음 렌더링**: `show`에 프리뷰 파일의 절대 경로와 `detail: true`를 넘긴다.
+- **코드를 고친 뒤**: `show`를 다시 부르지 말고 `wait`에 저장한 파일과 `detail: true`를 넘긴다.
+- **카드 고르기**: `cards[]`에서 호출자가 지정한 Composable의 카드를 찾아라. 응답에는 이미지가
+  일부만 포함된다. 대상 카드의 이미지가 없으면 `card`에 `index`를 넘겨 직접 확인하라.
+- **트리**: `detail`이 돌려주는 `tree` 파일에는 소스 줄별 위치와 크기(이미지 px)가 있다. 간격과
+  크기를 눈으로 어림하지 말고 이 값을 dp로 환산해 비교하라. 화면의 글자는 들어 있지 않으므로
+  이미지와 프리뷰 소스에서 읽어라.
+- **판정하면 안 되는 이미지**: `stale`이 붙었거나 `complete: false`이거나 `ok: false`인 카드로는
+  비교하지 마라. 컴파일 오류면 오류를 보고하고 멈춰라.
+- **준비가 필요하다는 응답**(`ask`): 그 질문을 사용자에게 전하고 멈춰라. 승인 없이 준비를 시작하지 마라.
+- **그릴 수 없는 프리뷰**(`DI`, `ANDROID_VIEW`): 디바이스로 우회하지 말고 이유를 보고하고 멈춰라.
+
+### 한 함수에서 카드가 여러 장 나올 때
+
+멀티 프리뷰(라이트, 다크, 글자 200%, 넓은 화면)는 카드가 여러 장이다. 호출자가 대상을 좁히지
+않았다면 모두 확인하되 기준을 나눠라.
+
+- **짝이 되는 프레임이 있는 카드** → 4단계의 전체 비교.
+- **짝이 되는 프레임이 없는 카드** → 잘림, 겹침, 읽을 수 없는 대비, 화면 밖으로 밀린 요소만
+  본다. 시안에 없는 조건이므로 크기나 간격이 다르다는 이유로 보고하지 마라.
+
+### prevue가 없을 때
+
+Android Studio가 대상 프로젝트를 연 채 실행 중이어야 한다.
+
+1. `android studio check`로 프로젝트가 `READY`인지 확인하라. `android` 명령이 없으면
+   `android-cli` 스킬이 필요하다고, `render-compose-preview`가 없으면 `android update`를
+   실행하라고, 프로젝트가 없으면 Android Studio에서 열어 달라고 알리고 멈춰라.
+2. `--project`는 경로가 아니라 **이름**을 받는다. 같은 이름의 프로젝트가 둘 이상 열려 있으면
+   항상 실패하므로, 사용자에게 하나만 남기고 닫아 달라고 하라.
+3. 렌더링하고 PNG를 직접 확인하라. `--print-semantics`는 실제로 렌더링된 텍스트와 경계를
+   출력하므로 상태 일치 게이트에 사용하라.
 
 ```bash
 android studio render-compose-preview \
@@ -107,31 +134,22 @@ android studio render-compose-preview \
   --print-semantics
 ```
 
-- `--output-image-file`은 시각적으로 살펴볼 대상이다.
-- `--print-semantics`는 렌더링된 뷰 트리를 **실제로 렌더링된
-  텍스트와 경계와 함께** 출력한다. 이것은 금과 같다: 프리뷰가 실제로 어떤 상태에
-  있는지(어떤 라벨, 어떤 값, 어떤 항목)를 알려주며, 이것이 상태 일치
-  게이트를 이끈다. 캡처해서 보관하라.
+## 2단계 — 시안 프레임 가져오기
 
-그런 다음 PNG를 읽어 직접 확인하라.
+이미지와 함께 비교 기준이 될 정답 값을 가져와라: 정확한 텍스트 문자열, hex 색상, 폰트
+굵기/크기, 모서리 반경, 간격, 아이콘 이름.
 
-## 2단계 — Figma 프레임 가져오기
-
-```
-mcp__plugin_figma_figma__get_design_context(nodeId=<nodeId>, fileKey=<fileKey>)
-```
-
-이 호출은 프레임 스크린샷과 함께, 비교 기준이 될 정답 값들을 담은
-구조화된 코드를 반환한다: 정확한 텍스트 문자열, hex 색상, 폰트
-굵기/크기, 모서리 반경, 간격, Material Symbol 아이콘 이름(예:
-`folder_open`, `mark_email_read`). 디자인 토큰이 필요하면
-`get_variable_defs`도 호출하라. 더 높은 해상도의 이미지가 필요하면 더 큰
-`maxDimension`으로 `get_screenshot`을 호출하라.
+- **Figma**: Figma MCP의 `get_design_context(nodeId, fileKey)`를 호출하라. 프레임 스크린샷과
+  구조화된 코드를 함께 반환한다. 디자인 토큰이 필요하면 `get_variable_defs`를, 더 높은 해상도가
+  필요하면 더 큰 `maxDimension`으로 `get_screenshot`을 호출하라.
+- **`.pen`**: pencil MCP로 지정된 프레임의 값과 이미지를 읽어라. 암호화된 파일이므로 `Read`나
+  `Grep`으로 열지 마라.
+- **HTML**: 지정된 화면의 마크업과 CSS 값을 읽어라. 브라우저 도구가 있으면 렌더링된 모습도 확인하라.
 
 ## 3단계 — 상태 일치 게이트 (경고하되 진행)
 
 외형을 비교하기 전에, 두 산출물이 **같은 상태**를 묘사하는지 확인하라.
-렌더링된 시맨틱 텍스트 집합(1단계)을 프레임의 텍스트 및
+렌더링된 텍스트(1단계의 이미지와 프리뷰 소스)를 프레임의 텍스트 및
 보이는 상태(2단계)와 비교하고, 선택/토글 상태라면 *같은 특정 항목들*이
 같은 조건에 있는지 검증하라.
 
@@ -150,18 +168,20 @@ mcp__plugin_figma_figma__get_design_context(nodeId=<nodeId>, fileKey=<fileKey>)
 
 ## 4단계 — 비교
 
-렌더링된 프리뷰를 Figma 프레임과 비교하라. **Figma가 단일
+렌더링된 프리뷰를 시안 프레임과 비교하라. **시안이 단일
 진실 공급원이다** — 구현이 다르다면, 구현의 선택이 합리적으로 보이더라도
-그것은 발견 사항이다. (실제로 코드를 바꿀지는
+그것은 발견 사항이다. 단, 호출자나 프로젝트 문서가 의도한 차이라고 밝힌 부분은
+제외하라. (실제로 코드를 바꿀지는
 호출자가 결정한다. 당신의 일은 충실하게 보고하는 것이다.)
 
 ### 항상 무시 (절대 발견 사항이 아님)
 
 - **시스템 / 플랫폼 UI** — 상태 표시줄, 노치, 내비게이션 바, 그리고 특히
-  **iOS 홈 인디케이터**(Figma 프레임은 흔히 iOS 크기다. 당신은
+  **iOS 홈 인디케이터**(시안 프레임은 흔히 iOS 크기다. 당신은
   Android를 렌더링하고 있다). 프레임에 "Home Indicator" 노드가 있을 수 있다 — 건너뛰어라.
 - **텍스트 마스킹 아티팩트** — 비밀번호 글머리 점의 개수, 캐럿/커서.
 - **상태 일치 게이트에서 제외된 모든 것**(3단계).
+- **문서에 정해 둔 의도한 차이**.
 
 ### 중점 영역, 우선순위 순
 
@@ -194,7 +214,7 @@ mcp__plugin_figma_figma__get_design_context(nodeId=<nodeId>, fileKey=<fileKey>)
   요소에 허용 오차를 넘는 잘못된 색상; 눈에 띄는 텍스트의 잘못된 폰트
   패밀리나 bold↔regular 굵기 뒤바뀜; **프레임과의 상태/동작
   편차**(예: 프레임은 활성/파란색인데 버튼이 비활성/회색으로 렌더링되거나,
-  프레임은 선택했는데 항목이 선택되지 않은 상태로 표시됨 — Figma가 진실 공급원이므로 이것은 보고할 결함이다);
+  프레임은 선택했는데 항목이 선택되지 않은 상태로 표시됨 — 시안이 진실 공급원이므로 이것은 보고할 결함이다);
   겹침, 잘림, 또는 정렬 불량을 일으키는 허용 오차를 넘는
   간격/정렬.
 - **MINOR** — 허용 오차 부근의 미묘하고 외형적인 편차: 레이아웃을 깨지 않는
@@ -204,16 +224,23 @@ mcp__plugin_figma_figma__get_design_context(nodeId=<nodeId>, fileKey=<fileKey>)
 - **보고하지 않음** — 허용 오차 이내, 시스템/플랫폼 UI, 마스킹 아티팩트, 또는
   상태 일치 게이트에서 제외된 것.
 
+## 재검증
+
+호출자가 지적된 항목을 고치고 다시 호출하면 처음부터 전체를 비교하지 마라.
+가져온 시안 값을 그대로 쓰고, `wait` 응답에서 **이전에 지적한 항목**과 **`changed: true`인 카드**만
+확인하라. prevue의 렌더링은 결정적이므로 `changed: false`인 카드는 직전 그림과 같다.
+저장을 여러 번 한 뒤라면 `changed`는 마지막 그림끼리만 비교한 값이므로 대상 카드를 직접 확인하라.
+
 ## 보고 형식
 
 이것을 호출한 에이전트에게 반환하라. 신호가 강하게 하라: 판정을 먼저 제시하고,
 발견 사항을 심각도별로 묶어 나열하고, 각 발견 사항을 실행 가능하게 만들어라.
 
 ```
-# Preview ↔ Figma verification
+# Preview ↔ design verification
 
 Preview: <ComposableName>  (<file path>)
-Figma:   node <nodeId>  (<frame name>)
+Design:  <Figma node id | .pen frame | HTML screen>  (<frame name>)
 
 ## State match
 <✓ states match  |  ⚠ STATE MISMATCH — list each divergence; note that
@@ -223,9 +250,9 @@ state-caused differences were excluded from findings below>
 <PASS — no BLOCKER/MAJOR findings  |  N finding(s): X BLOCKER, Y MAJOR, Z MINOR>
 
 ## Findings
-- [BLOCKER] <category> — Figma <value> (node <id>) vs rendered <value>. Fix: <concrete change>
-- [MAJOR]   <category> — Figma <value> (node <id>) vs rendered <value>. Fix: <concrete change>
-- [MINOR]   <category> — Figma <value> (node <id>) vs rendered <value>. Fix: <concrete change>
+- [BLOCKER] <category> — design <value> (<node or element>) vs rendered <value>. Fix: <concrete change>
+- [MAJOR]   <category> — design <value> (<node or element>) vs rendered <value>. Fix: <concrete change>
+- [MINOR]   <category> — design <value> (<node or element>) vs rendered <value>. Fix: <concrete change>
 
 ## Verified matching
 <short bullet list of the important things that DID match — so the caller knows
@@ -238,7 +265,7 @@ the comparison was thorough, not that you simply stopped early>
 
 ## 실제 예시
 
-다음은 Foldio 앱의 실제 비교이며, 각 등급을 보여준다.
+다음은 Foldio 앱을 Figma와 비교한 실제 결과이며, 각 등급을 보여준다.
 
 **예시 1 — `SignInScreenWrongCredentialsCalloutPreview` vs 노드 `1:857`** (상태 일치):
 

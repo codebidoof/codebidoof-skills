@@ -103,7 +103,7 @@ KMP 프로젝트라면 `android-` 대신 `kmp-` 스킬을 쓰면 됩니다. 단,
 | 태블릿·가로 모드 대응 | `compose-adaptive-layouts` + `android-compose-components` |
 | 테스트 작성하기 | `android-unit-testing` + `android-integration-testing` + `android-ui-testing` |
 | 커버리지 측정하기 | `android-jacoco-setup` + `android-jvm-test-coverage` |
-| Figma와 화면 대조하기 | `android-cli` + `android-ui-verify` + `android-ui-screenshot-verify` + `android-preview-figma-verify` |
+| 시안과 화면 대조하기 | `android-preview-figma-verify` + `prevue`(별도 플러그인) |
 | 비동기 코드 | `kotlin-coroutines` + `kotlin-flows` |
 | 기존 Android 앱을 KMP로 옮기기 | `kmp-migration-analyzer` + `kmp-module-structure` |
 
@@ -160,9 +160,9 @@ KMP 프로젝트라면 `android-` 대신 `kmp-` 스킬을 쓰면 됩니다. 단,
 | `android-jacoco-setup` | JaCoCo 코드 커버리지 설정 | `android-jvm-test-coverage`, `verify` |
 | `android-jvm-test-coverage` | JVM 단위 테스트 커버리지 측정과 리포트 | `android-jacoco-setup`, `android-unit-testing` |
 | `android-cli` | `android` CLI로 프로젝트 생성, 배포, SDK 관리, 환경 진단 | `android-preview-figma-verify`, `android-ui-screenshot-verify` |
-| `android-ui-verify` | UI Automator 트리로 Figma·목업과 구조 비교 | `android-ui-screenshot-verify`, `android-cli` |
-| `android-ui-screenshot-verify` | 주석 달린 스크린샷으로 Figma와 시각 비교 | `android-ui-verify`, `android-cli` |
-| `android-preview-figma-verify` | 기기 없이 `@Preview`를 Figma 프레임과 비교 | `android-cli` (필수), `android-ui-screenshot-verify` |
+| `android-ui-verify` | 기기의 UI Automator 트리로 Figma·목업과 구조 비교 (직접 호출할 때만 실행) | `android-ui-screenshot-verify` |
+| `android-ui-screenshot-verify` | 기기의 주석 달린 스크린샷으로 Figma와 시각 비교 (직접 호출할 때만 실행) | `android-ui-verify`, `android-cli` |
+| `android-preview-figma-verify` | 기기 없이 `@Preview`를 시안(Figma, `.pen`, HTML)과 비교 | `prevue`(별도 플러그인), `android-ui-testing` |
 
 ### Kotlin Multiplatform
 
